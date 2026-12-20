@@ -1,1 +1,2119 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <title>زیج و تقویم</title>
+  <style>
+    :root {
+      --bg-page: #eef2f6;
+      --bg-surface: #ffffff;
+      --bg-input: #f8fafc;
+      --bg-appbar: #0f172a;
+      --bg-yellow-strip: #fefce8;
+      --border-yellow-strip: #fde047;
+      --text-yellow-strip: #1e293b;
+      --bg-bottombar: rgba(255, 255, 255, 0.96);
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --text-on-dark: #f8fafc;
+      --border-color: #dbe3ee;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-soft: rgba(37, 99, 235, 0.12);
+      --strip-bg: #eff6ff;
+      --strip-border: #bfdbfe;
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --hover-bg: #f1f5f9;
 
+      --shadow-top: 0 2px 10px rgba(2, 6, 23, 0.22);
+      --shadow-card: 0 4px 18px rgba(15, 23, 42, 0.08);
+      --shadow-bottom: 0 -3px 16px rgba(15, 23, 42, 0.08);
+      --shadow-fab: 0 4px 14px rgba(37, 99, 235, 0.36);
+      --shadow-popover: 0 12px 30px rgba(15, 23, 42, 0.22);
+      --shadow-modal: 0 16px 36px rgba(15, 23, 42, 0.28);
+
+      --font-urdu: 'PayamiNastaleeq', 'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', system-ui, -apple-system, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #070b14;
+      --bg-surface: #131c2e;
+      --bg-input: #0b1120;
+      --bg-appbar: #050811;
+      --bg-yellow-strip: #fef9c3;
+      --border-yellow-strip: #facc15;
+      --text-yellow-strip: #0f172a;
+      --bg-bottombar: rgba(15, 23, 42, 0.96);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: #243044;
+      --primary: #3b82f6;
+      --primary-dark: #2563eb;
+      --primary-soft: rgba(59, 130, 246, 0.18);
+      --strip-bg: rgba(59, 130, 246, 0.15);
+      --strip-border: rgba(96, 165, 250, 0.32);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.18);
+      --hover-bg: #1e293b;
+
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.45);
+      --shadow-bottom: 0 -3px 18px rgba(0, 0, 0, 0.5);
+      --shadow-popover: 0 14px 32px rgba(0, 0, 0, 0.55);
+      --shadow-fab: 0 4px 16px rgba(59, 130, 246, 0.42);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      max-width: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-urdu);
+      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* ================= 1. ٹاپ بار اور متصل پیلی پٹی ================= */
+    .sticky-header-stack {
+      flex-shrink: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-top);
+    }
+
+    .top-bar {
+      background: var(--bg-appbar);
+      color: var(--text-on-dark);
+      padding: max(6px, env(safe-area-inset-top)) 12px 6px;
+    }
+
+    .top-bar-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 38px 1fr 38px;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .top-icon-btn {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .top-icon-btn:hover { background: rgba(255, 255, 255, 0.16); }
+    .top-icon-btn:active { transform: scale(0.93); }
+    .top-icon-btn.active-btn {
+      background: rgba(59, 130, 246, 0.25);
+      border-color: rgba(96, 165, 250, 0.6);
+    }
+
+    .format-mini-badge {
+      position: absolute;
+      bottom: 2px;
+      left: 3px;
+      font-family: var(--font-mono);
+      font-size: 0.52rem;
+      font-weight: 700;
+      line-height: 1;
+      color: #93c5fd;
+      pointer-events: none;
+    }
+
+    .datetime-readout {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      line-height: 1.25;
+      user-select: none;
+    }
+
+    .readout-date,
+    .readout-time {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      cursor: pointer;
+      padding: 0 6px;
+      border-radius: 5px;
+      transition: background-color 0.15s ease;
+    }
+
+    .readout-date {
+      font-size: 0.86rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #f8fafc;
+    }
+
+    .readout-time {
+      font-size: 0.84rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: #93c5fd;
+    }
+
+    .readout-date:hover,
+    .readout-time:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* پیلی ذیلی پٹی */
+    .yellow-sub-bar {
+      background: var(--bg-yellow-strip);
+      border-bottom: 1px solid var(--border-yellow-strip);
+      padding: 3px 10px;
+      min-height: 30px;
+      display: flex;
+      align-items: center;
+    }
+
+    .yellow-sub-inner {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .celestial-nav-icons {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .cel-tab-btn {
+      width: 27px;
+      height: 24px;
+      padding: 0;
+      border: 1.5px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .cel-tab-btn:active { transform: scale(0.92); }
+
+    .icon-sun { color: #d97706; }
+    .icon-sun.active { color: #dc2626; border-color: #dc2626; }
+
+    .icon-moon { color: #6366f1; }
+    .icon-moon.active { color: #1d4ed8; border-color: #1d4ed8; }
+
+    .icon-aries { color: #10b981; }
+    .icon-aries.active { color: #047857; border-color: #047857; }
+
+    .icon-polaris { color: #0ea5e9; }
+    .icon-polaris.active { color: #0369a1; border-color: #0369a1; }
+
+    .icon-misc { color: #a855f7; }
+    .icon-misc.active { color: #6d28d9; border-color: #6d28d9; }
+
+    .icon-calc { color: #ea580c; }
+    .icon-calc.active { color: #c2410c; border-color: #c2410c; }
+
+    .icon-formulas { color: #0d9488; }
+    .icon-formulas.active { color: #0f766e; border-color: #0f766e; }
+
+    .yellow-left-group {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .strip-toast {
+      font-size: 0.78rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--text-yellow-strip);
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateX(-6px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .strip-toast.show {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .strip-toast.marquee {
+      text-align: right;
+    }
+
+    .strip-toast-text {
+      display: inline-block;
+      white-space: nowrap;
+      padding-inline: 2px;
+      will-change: transform;
+    }
+
+    @keyframes toastFloatLTR {
+      0%, 15% {
+        transform: translateX(0);
+      }
+      85%, 100% {
+        transform: translateX(var(--toast-shift, 0px));
+      }
+    }
+
+    /* ================= زاویہ فارمیٹ پاپ اوور ================= */
+    .top-left-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .format-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      width: min(285px, calc(100vw - 24px));
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 15px;
+      box-shadow: var(--shadow-popover);
+      overflow: hidden;
+      z-index: 220;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-6px) scale(0.97);
+      transform-origin: top left;
+      transition: opacity 0.16s ease, transform 0.18s ease, visibility 0.16s ease;
+    }
+
+    .format-popover.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
+    .popover-card-strip {
+      display: grid;
+      grid-template-columns: 32px 1fr 32px;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      background: var(--strip-bg);
+      border-bottom: 1px solid var(--strip-border);
+    }
+
+    .strip-preview-text {
+      direction: ltr;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      user-select: all;
+    }
+
+    .strip-save-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .strip-save-btn:hover { background: var(--primary-dark); }
+    .strip-save-btn:active { transform: scale(0.92); }
+
+    .popover-body { padding: 10px; }
+
+    .seg-toggle {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--bg-input);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+    }
+
+    .seg-btn {
+      height: 32px;
+      padding: 0 2px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-urdu);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .seg-btn.active { background: var(--primary); color: #ffffff; }
+
+    .symbols-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 9px;
+      direction: ltr;
+    }
+
+    .symbols-grid input {
+      width: 100%;
+      min-width: 0;
+      height: 34px;
+      padding: 0 4px;
+      direction: ltr;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      background: var(--bg-input);
+      border: 1.5px solid var(--border-color);
+      border-radius: 9px;
+      outline: none;
+    }
+
+    .symbols-grid input:focus { border-color: var(--primary); }
+
+    /* ================= سلائیڈ مینو ڈراور ================= */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.55);
+      backdrop-filter: blur(2px);
+      z-index: 200;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+    }
+
+    .drawer-backdrop.open { opacity: 1; visibility: visible; }
+
+    .nav-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: max-content;
+      min-width: 172px;
+      max-width: 82vw;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border-left: 1px solid var(--border-color);
+      z-index: 210;
+      box-shadow: -10px 0 32px rgba(2, 6, 23, 0.34);
+      transform: translateX(100%);
+      transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1);
+      display: flex;
+      flex-direction: column;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .nav-drawer.open { transform: translateX(0); }
+
+    .drawer-header {
+      background: linear-gradient(135deg, var(--bg-appbar), #1e293b);
+      color: var(--text-on-dark);
+      padding: max(9px, env(safe-area-inset-top)) 12px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .drawer-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .drawer-title-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #60a5fa;
+      box-shadow: 0 0 8px rgba(96, 165, 250, 0.8);
+    }
+
+    .drawer-header h2 {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .drawer-close-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .drawer-body {
+      padding: 11px 10px;
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .drawer-item {
+      --item-accent: #0284c7;
+      --item-tint: rgba(2, 132, 199, 0.12);
+      --item-border: rgba(2, 132, 199, 0.32);
+
+      width: 100%;
+      background: linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-input) 100%);
+      border: 1px solid var(--border-color);
+      border-right: 3.5px solid var(--item-accent);
+      color: var(--text-primary);
+      font-family: var(--font-urdu);
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 7px 9px 7px 10px;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.14s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .drawer-item-main {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .drawer-icon-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--item-tint);
+      color: var(--item-accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .drawer-chevron {
+      color: var(--text-muted);
+      opacity: 0.65;
+      flex-shrink: 0;
+    }
+
+    .drawer-item:hover {
+      border-color: var(--item-border);
+      border-right-color: var(--item-accent);
+      transform: translateX(-2px);
+    }
+
+    .drawer-item:hover .drawer-icon-badge {
+      background: var(--item-accent);
+      color: #ffffff;
+    }
+
+    /* ================= 2. مرکزی فکسڈ کارڈ ================= */
+    .app-content {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .main-fixed-card {
+      flex: 1;
+      min-height: 0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .fixed-card-header {
+      flex-shrink: 0;
+      min-height: 38px;
+      padding: 5px 12px;
+      background: var(--bg-input);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+      user-select: none;
+    }
+
+    .card-page-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      line-height: 1.3;
+      flex-shrink: 0;
+    }
+
+    .card-header-left {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .card-header-toast {
+      font-size: 0.78rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--text-secondary);
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 0;
+      transform: translateX(-6px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+      min-width: 0;
+    }
+
+    .card-header-toast.show {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .card-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .hdr-svg-btn {
+      width: 30px;
+      height: 28px;
+      padding: 0;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease, color 0.15s ease;
+    }
+
+    .hdr-svg-btn:active { transform: scale(0.92); }
+
+    .hdr-svg-btn.btn-save-svg {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .hdr-svg-btn.btn-save-svg:hover { background: var(--primary-dark); }
+
+    .hdr-svg-btn.btn-theme-svg {
+      background: var(--bg-surface);
+      border-color: var(--border-color);
+      color: var(--text-primary);
+    }
+
+    .hdr-svg-btn.btn-theme-svg:hover {
+      background: var(--hover-bg);
+      border-color: var(--primary);
+    }
+
+    [data-theme="dark"] .hdr-svg-btn.btn-theme-svg {
+      color: #facc15;
+      border-color: rgba(250, 204, 21, 0.35);
+    }
+
+    .hdr-svg-btn.btn-reset-svg {
+      background: var(--danger-soft);
+      border-color: rgba(220, 38, 38, 0.3);
+      color: var(--danger);
+    }
+
+    .hdr-svg-btn.btn-reset-svg:hover { background: rgba(220, 38, 38, 0.2); }
+
+    .fixed-card-body {
+      flex: 1;
+      min-height: 0;
+      padding: 10px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .celestial-page { display: none; }
+    .celestial-page.active { display: block; }
+
+    /* ================= 3. نچلی نیویگیشن بار ================= */
+    .bottom-nav {
+      flex-shrink: 0;
+      position: relative;
+      z-index: 120;
+      background: var(--bg-bottombar);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border-color);
+      box-shadow: var(--shadow-bottom);
+      padding: 3px 8px calc(4px + env(safe-area-inset-bottom));
+    }
+
+    .bottom-nav-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      height: 36px;
+      background: transparent;
+      border: none;
+      border-radius: 11px;
+      padding: 0;
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      user-select: none;
+      transition: color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--hover-bg);
+      color: var(--text-primary);
+    }
+
+    .nav-btn:active { transform: scale(0.92); }
+
+    .nav-btn.active {
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .nav-btn.holding {
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .nav-solve-btn {
+      background: transparent;
+      border: none;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      user-select: none;
+      margin-top: -10px;
+      transition: transform 0.14s ease;
+    }
+
+    .nav-solve-btn:active { transform: scale(0.92); }
+
+    .solve-fab-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      box-shadow: var(--shadow-fab);
+      border: 2.5px solid var(--bg-surface);
+      transition: filter 0.15s ease;
+    }
+
+    .nav-solve-btn:hover .solve-fab-circle { filter: brightness(1.06); }
+
+    /* ================= پاپ اپ ڈائیلاگ (تاریخ، وقت اور کنفرمیشن) ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.56);
+      backdrop-filter: blur(3px);
+      z-index: 250;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.18s ease, visibility 0.18s ease;
+    }
+
+    .modal-backdrop.open { opacity: 1; visibility: visible; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      box-shadow: var(--shadow-modal);
+      overflow: hidden;
+      transform: scale(0.95) translateY(8px);
+      transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .modal-backdrop.open .modal-card { transform: scale(1) translateY(0); }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .modal-body { padding: 14px; }
+
+    .modal-msg {
+      margin: 0 0 14px;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: var(--text-secondary);
+    }
+
+    .triple-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .time-triple-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.45fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .m-field {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .m-field label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      text-align: center;
+    }
+
+    .m-field input {
+      width: 100%;
+      min-width: 0;
+      height: 42px;
+      padding: 0 6px;
+      direction: ltr;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.96rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      background: var(--bg-input);
+      border: 1.5px solid var(--border-color);
+      border-radius: 10px;
+      outline: none;
+    }
+
+    .m-field input:focus { border-color: var(--primary); }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 8px;
+    }
+
+    .modal-actions.two-eq {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .btn-modal {
+      height: 40px;
+      border: none;
+      border-radius: 10px;
+      font-family: var(--font-urdu);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-secondary { background: var(--hover-bg); color: var(--text-primary); border: 1px solid var(--border-color); }
+    .btn-danger { background: var(--danger); color: #ffffff; }
+  </style>
+</head>
+<body>
+
+  <!-- 1. ٹاپ بار اور پیلی ذیلی پٹی -->
+  <div class="sticky-header-stack">
+    <header class="top-bar">
+      <div class="top-bar-inner">
+        <button type="button" class="top-icon-btn" onclick="openDrawer()" aria-label="مینو">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+
+        <div class="datetime-readout">
+          <span id="displayDate" class="readout-date" onclick="openModal('dateModal')" title="تاریخ تبدیل کریں">2026-12-16</span>
+          <span id="displayTime" class="readout-time" onclick="openModal('timeModal')" title="وقت تبدیل کریں">00:00:00.000</span>
+        </div>
+
+        <div class="top-left-wrap" id="formatMenuWrap">
+          <button type="button" class="top-icon-btn" id="formatToggleBtn" onclick="toggleFormatPopover()" aria-label="اعشاریہ یا ڈگری اور علامتیں" title="اعشاریہ / ڈگری / ٹائم اور علامتیں">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 19H5L16 5"></path>
+              <path d="M11.5 19a6.5 6.5 0 0 0-2.1-4.8"></path>
+              <circle cx="19" cy="6" r="2"></circle>
+            </svg>
+            <span class="format-mini-badge" id="formatMiniBadge">°</span>
+          </button>
+
+          <div class="format-popover" id="formatPopover" role="dialog" aria-label="اندازِ ظاہر اور علامتیں">
+            <div class="popover-card-strip">
+              <span></span>
+              <span class="strip-preview-text" id="formatPreview">23° 26′ 21.401″</span>
+              <button type="button" class="strip-save-btn" onclick="saveAngleSettings()" title="علامتیں محفوظ کریں" aria-label="محفوظ کریں">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                  <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                  <polyline points="7 3 7 8 15 8"></polyline>
+                </svg>
+              </button>
+            </div>
+
+            <div class="popover-body">
+              <div class="seg-toggle">
+                <button type="button" class="seg-btn active" id="btnModeDms" onclick="setAngleMode('dms')">ڈگری (DMS)</button>
+                <button type="button" class="seg-btn" id="btnModeTime" onclick="setAngleMode('time')">ٹائم (HMS)</button>
+                <button type="button" class="seg-btn" id="btnModeDec" onclick="setAngleMode('decimal')">اعشاریہ (Dec)</button>
+              </div>
+
+              <div class="symbols-grid" id="dmsSymbolsSection">
+                <input id="sym-deg" value="°" maxlength="3" placeholder="°" aria-label="پہلی علامت" oninput="onCustomSymbolInput()">
+                <input id="sym-min" value="′" maxlength="3" placeholder="′" aria-label="دوسری علامت" oninput="onCustomSymbolInput()">
+                <input id="sym-sec" value="″" maxlength="3" placeholder="″" aria-label="تیسری علامت" oninput="onCustomSymbolInput()">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="yellow-sub-bar" role="region" aria-label="صفحات اور اطلاع">
+      <div class="yellow-sub-inner">
+        <div class="celestial-nav-icons">
+          <button type="button" class="cel-tab-btn icon-sun active" id="tab-sun" onclick="switchAppPage('sun', 'سورج')" title="سورج" aria-label="سورج">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
+            </svg>
+          </button>
+
+          <button type="button" class="cel-tab-btn icon-moon" id="tab-moon" onclick="switchAppPage('moon', 'چاند')" title="چاند" aria-label="چاند">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+
+          <button type="button" class="cel-tab-btn icon-aries" id="tab-aries" onclick="switchAppPage('aries', 'حمل')" title="حمل" aria-label="حمل">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20V9a4 4 0 0 0-8 0"></path>
+              <path d="M12 9a4 4 0 0 1 8 0"></path>
+            </svg>
+          </button>
+
+          <button type="button" class="cel-tab-btn icon-polaris" id="tab-polaris" onclick="switchAppPage('polaris', 'قطبی')" title="قطبی" aria-label="قطبی">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round">
+              <polygon points="12 2 14.5 9.5 22 12 14.5 14.5 12 22 9.5 14.5 2 12 9.5 9.5 12 2"></polygon>
+            </svg>
+          </button>
+
+          <button type="button" class="cel-tab-btn icon-misc" id="tab-misc" onclick="switchAppPage('misc', 'متفرق')" title="متفرق" aria-label="متفرق">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            </svg>
+          </button>
+
+          <button type="button" class="cel-tab-btn icon-calc" id="tab-calc" onclick="switchAppPage('calc', 'کیلکولیشن')" title="کیلکولیشن" aria-label="کیلکولیشن">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+              <line x1="8" y1="6" x2="16" y2="6"></line>
+              <line x1="8" y1="10" x2="8" y2="10.01"></line>
+              <line x1="12" y1="10" x2="12" y2="10.01"></line>
+              <line x1="16" y1="10" x2="16" y2="10.01"></line>
+              <line x1="8" y1="14" x2="8" y2="14.01"></line>
+              <line x1="12" y1="14" x2="12" y2="14.01"></line>
+              <line x1="16" y1="14" x2="16" y2="14.01"></line>
+              <line x1="8" y1="18" x2="16" y2="18"></line>
+            </svg>
+          </button>
+
+          <button type="button" class="cel-tab-btn icon-formulas" id="tab-formulas" onclick="switchAppPage('formulas', 'فارمولے')" title="فارمولے" aria-label="فارمولے">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 4H6l6 8-6 8h12"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="yellow-left-group">
+          <div class="strip-toast" id="toast" role="status" aria-live="polite"><span class="strip-toast-text" id="toastText"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- سلائیڈ مینو ڈراور -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
+  <aside class="nav-drawer" id="navDrawer" aria-label="مینو">
+    <div class="drawer-header">
+      <div class="drawer-title-wrap">
+        <span class="drawer-title-dot" aria-hidden="true"></span>
+        <h2>فہرست</h2>
+      </div>
+      <button type="button" class="drawer-close-btn" onclick="closeDrawer()" aria-label="بند کریں">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="drawerContent">
+      <button type="button" class="drawer-item" onclick="setNowDateTime(); closeDrawer();">
+        <span class="drawer-item-main">
+          <span class="drawer-icon-badge" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <polyline points="12 7 12 12 15 15"></polyline>
+            </svg>
+          </span>
+          <span>آج و ابھی</span>
+        </span>
+        <svg class="drawer-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- 2. مرکزی فکسڈ کارڈ -->
+  <main class="app-content" id="mainContent">
+    <form name="InForm" id="InForm"></form>
+
+    <section class="main-fixed-card" aria-label="مرکزی کارڈ">
+      <div class="fixed-card-header" id="fixedCardHeader">
+        <div class="card-page-badge" style="color: #d97706;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
+          </svg>
+          <span>سورج</span>
+        </div>
+        <div class="card-header-left">
+          <div class="card-header-toast" id="cardHeaderToast" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="fixed-card-body">
+        <section class="celestial-page active" id="page-sun" aria-label="صفحہ سورج"></section>
+        <section class="celestial-page" id="page-moon" aria-label="صفحہ چاند"></section>
+        <section class="celestial-page" id="page-aries" aria-label="صفحہ حمل"></section>
+        <section class="celestial-page" id="page-polaris" aria-label="صفحہ قطبی"></section>
+        <section class="celestial-page" id="page-misc" aria-label="صفحہ متفرق"></section>
+        <section class="celestial-page" id="page-calc" aria-label="صفحہ کیلکولیشن"></section>
+        <section class="celestial-page" id="page-formulas" aria-label="صفحہ فارمولے"></section>
+        <section class="celestial-page" id="page-settings" aria-label="صفحہ سیٹنگ"></section>
+      </div>
+    </section>
+  </main>
+
+  <!-- 3. نچلی نیویگیشن بار -->
+  <nav class="bottom-nav" aria-label="نیویگیشن بار">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-btn" id="nav-date" onclick="openModal('dateModal')" aria-label="تاریخ" title="تاریخ">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2.5"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+          <circle cx="8" cy="14.5" r="1" fill="currentColor"></circle>
+          <circle cx="12" cy="14.5" r="1" fill="currentColor"></circle>
+          <circle cx="16" cy="14.5" r="1" fill="currentColor"></circle>
+        </svg>
+      </button>
+
+      <button type="button" class="nav-btn" id="nav-time" onclick="openModal('timeModal')" aria-label="وقت" title="وقت">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"></circle>
+          <polyline points="12 7 12 12 15.5 14"></polyline>
+        </svg>
+      </button>
+
+      <button type="button" class="nav-solve-btn" id="nav-solve" onclick="onSolveAction()" aria-label="حل" title="حل">
+        <span class="solve-fab-circle">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="2" width="16" height="20" rx="2.5"></rect>
+            <line x1="8" y1="6.5" x2="16" y2="6.5"></line>
+            <line x1="8" y1="11.5" x2="8" y2="11.51"></line>
+            <line x1="12" y1="11.5" x2="12" y2="11.51"></line>
+            <line x1="16" y1="11.5" x2="16" y2="11.51"></line>
+            <line x1="8" y1="16" x2="8" y2="16.01"></line>
+            <line x1="12" y1="16" x2="12" y2="16.01"></line>
+            <line x1="16" y1="16" x2="16" y2="16.01"></line>
+          </svg>
+        </span>
+      </button>
+
+      <button type="button" class="nav-btn" id="nav-clear" oncontextmenu="return false;" aria-label="صاف" title="موجودہ صفحہ صاف (لانگ پریس: تمام صفحات صاف سوائے سیٹنگ)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 6h18"></path>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path>
+          <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+        </svg>
+      </button>
+
+      <button type="button" class="nav-btn" id="nav-settings" onclick="switchAppPage('settings', 'سیٹنگ')" aria-label="سیٹنگ" title="سیٹنگ">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ================= تاریخ پاپ اپ ================= -->
+  <div class="modal-backdrop" id="dateModal" onclick="backdropClose(event, 'dateModal')">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="dateTitle">
+      <div class="modal-header">
+        <h2 class="modal-title" id="dateTitle">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <span>تاریخ</span>
+        </h2>
+        <button type="button" class="modal-close" onclick="saveDateModal()" aria-label="بند کریں">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="triple-grid">
+          <div class="m-field">
+            <label for="in-year">سال</label>
+            <input id="in-year" form="InForm" name="year" inputmode="text" placeholder="2026" oninput="syncTopReadout()" onkeydown="if(event.key==='Enter'){event.preventDefault();saveDateModal();}">
+          </div>
+          <div class="m-field">
+            <label for="in-month">ماہ</label>
+            <input id="in-month" form="InForm" name="month" inputmode="text" placeholder="12" oninput="syncTopReadout()" onkeydown="if(event.key==='Enter'){event.preventDefault();saveDateModal();}">
+          </div>
+          <div class="m-field">
+            <label for="in-day">تاریخ</label>
+            <input id="in-day" form="InForm" name="day" inputmode="text" placeholder="16" oninput="syncTopReadout()" onkeydown="if(event.key==='Enter'){event.preventDefault();saveDateModal();}">
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-modal btn-secondary" onclick="fillTodayOnly()">آج</button>
+          <button type="button" class="btn-modal btn-primary" onclick="saveDateModal()">محفوظ کریں</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= وقت پاپ اپ ================= -->
+  <div class="modal-backdrop" id="timeModal" onclick="backdropClose(event, 'timeModal')">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="timeTitle">
+      <div class="modal-header">
+        <h2 class="modal-title" id="timeTitle">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polyline points="12 7 12 12 15.5 14"></polyline>
+          </svg>
+          <span>وقت</span>
+        </h2>
+        <button type="button" class="modal-close" onclick="saveTimeModal()" aria-label="بند کریں">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="time-triple-grid">
+          <div class="m-field">
+            <label for="in-hour">گھنٹہ</label>
+            <input id="in-hour" form="InForm" name="hour" inputmode="text" placeholder="00" oninput="syncTopReadout()" onkeydown="if(event.key==='Enter'){event.preventDefault();saveTimeModal();}">
+          </div>
+          <div class="m-field">
+            <label for="in-minute">منٹ</label>
+            <input id="in-minute" form="InForm" name="minute" inputmode="text" placeholder="00" oninput="syncTopReadout()" onkeydown="if(event.key==='Enter'){event.preventDefault();saveTimeModal();}">
+          </div>
+          <div class="m-field">
+            <label for="in-second">سیکنڈ</label>
+            <input id="in-second" form="InForm" name="second" inputmode="text" placeholder="00.000" oninput="syncTopReadout()" onkeydown="if(event.key==='Enter'){event.preventDefault();saveTimeModal();}">
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-modal btn-secondary" onclick="fillNowTimeOnly()">ابھی</button>
+          <button type="button" class="btn-modal btn-primary" onclick="saveTimeModal()">محفوظ کریں</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= غیر محفوظ سیٹنگز پاپ اپ ================= -->
+  <div class="modal-backdrop" id="unsavedSettingsModal" onclick="backdropClose(event, 'unsavedSettingsModal')">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="unsavedTitle">
+      <div class="modal-header">
+        <h2 class="modal-title" id="unsavedTitle">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <span>غیر محفوظ تبدیلیاں</span>
+        </h2>
+        <button type="button" class="modal-close" onclick="cancelUnsavedModal()" aria-label="بند کریں">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-msg">سیٹنگ کے خانوں میں نئی تبدیلیاں محفوظ نہیں کی گئیں۔ آگے بڑھنے سے پہلے کیا آپ انہیں محفوظ کرنا چاہتے ہیں یا رد کرنا چاہتے ہیں؟</p>
+        <div class="modal-actions two-eq">
+          <button type="button" class="btn-modal btn-primary" onclick="confirmSaveAndLeaveSettings()">محفوظ کریں</button>
+          <button type="button" class="btn-modal btn-danger" onclick="confirmDiscardAndLeaveSettings()">رد کریں</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= فیکٹری ری سیٹ کنفرمیشن پاپ اپ ================= -->
+  <div class="modal-backdrop" id="factoryResetModal" onclick="backdropClose(event, 'factoryResetModal')">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="factoryResetTitle">
+      <div class="modal-header">
+        <h2 class="modal-title" id="factoryResetTitle">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+          <span>فیکٹری ری سیٹ</span>
+        </h2>
+        <button type="button" class="modal-close" onclick="closeModal('factoryResetModal')" aria-label="منسوخ کریں">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-msg">کیا آپ واقعی تمام محفوظ سیٹنگز، طول و عرض، علامتیں اور تھیم حذف کر کے ابتدائی حالت بحال کرنا چاہتے ہیں؟</p>
+        <div class="modal-actions two-eq">
+          <button type="button" class="btn-modal btn-secondary" onclick="closeModal('factoryResetModal')">منسوخ</button>
+          <button type="button" class="btn-modal btn-danger" onclick="confirmFactoryReset()">ری سیٹ کریں</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ================= لوکل اسٹوریج کی کلیدیں اور اسٹیٹ =================
+    const DECIMAL_PLACES = 3;
+    const ANGLE_DEC_PLACES = 6;
+    const STORAGE_KEY_SETTINGS = 'zij_settings_data_v1';
+    const STORAGE_KEY_THEME = 'zij_theme_v1';
+    const STORAGE_KEY_FORMAT = 'zij_angle_format_v1';
+
+    const DEFAULT_FORMAT_CONFIG = {
+      mode: 'dms',
+      degSym: '°',
+      minSym: '′',
+      secSym: '″',
+      timeHourSym: ':',
+      timeMinSym: ':',
+      timeSecSym: ''
+    };
+
+    const MOON_SVG = `
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>`;
+
+    const SUN_SVG = `
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
+      </svg>`;
+
+    let currentAppPage = 'sun';
+    let lastNonSettingsPage = 'sun';
+    let angleFormatConfig = { ...DEFAULT_FORMAT_CONFIG };
+    window.currentAppPage = currentAppPage;
+    window.angleFormatConfig = angleFormatConfig;
+
+    // غیر محفوظ تبدیلیوں کو ٹریک کرنے والے ویری ایبلز
+    let savedSettingsSnapshot = null; // آخری محفوظ شدہ حالت
+    let pendingNavigation = null;     // { type: 'page', pageKey, labelUrdu } یا { type: 'back' }
+    let suppressNextPopState = false;
+
+    const PAGE_HEADERS = {
+      sun: {
+        title: 'سورج',
+        color: '#d97706',
+        icon: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path></svg>`
+      },
+      moon: {
+        title: 'چاند',
+        color: '#4f46e5',
+        icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`
+      },
+      aries: {
+        title: 'حمل',
+        color: '#059669',
+        icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V9a4 4 0 0 0-8 0"></path><path d="M12 9a4 4 0 0 1 8 0"></path></svg>`
+      },
+      polaris: {
+        title: 'قطبی',
+        color: '#0284c7',
+        icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><polygon points="12 2 14.5 9.5 22 12 14.5 14.5 12 22 9.5 14.5 2 12 9.5 9.5 12 2"></polygon></svg>`
+      },
+      misc: {
+        title: 'متفرق',
+        color: '#7c3aed',
+        icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>`
+      },
+      calc: {
+        title: 'کیلکولیشن',
+        color: '#ea580c',
+        icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="8" y1="10" x2="8" y2="10.01"></line><line x1="12" y1="10" x2="12" y2="10.01"></line><line x1="16" y1="10" x2="16" y2="10.01"></line><line x1="8" y1="14" x2="8" y2="14.01"></line><line x1="12" y1="14" x2="12" y2="14.01"></line><line x1="16" y1="14" x2="16" y2="14.01"></line><line x1="8" y1="18" x2="16" y2="18"></line></svg>`
+      },
+      formulas: {
+        title: 'فارمولے',
+        color: '#0d9488',
+        icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 4H6l6 8-6 8h12"></path></svg>`
+      },
+      settings: {
+        title: 'سیٹنگ',
+        color: '#2563eb',
+        icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>`
+      }
+    };
+
+    // ================= مددگار فنکشنز =================
+    function formatYearNumber(y) {
+      const trunc = Math.trunc(y);
+      return trunc < 0
+        ? '-' + String(Math.abs(trunc)).padStart(4, '0')
+        : String(trunc).padStart(4, '0');
+    }
+
+    function parseSimpleNum(raw) {
+      if (!raw) return NaN;
+      const n = Number(raw);
+      return Number.isFinite(n) ? n : NaN;
+    }
+
+    // ================= سیٹنگز فیلڈز کا اسنیپ شاٹ اور لوکل اسٹوریج =================
+    function getSettingsControlElements() {
+      const page = document.getElementById('page-settings');
+      if (!page) return [];
+      // سیٹنگ صفحے کے تمام input، select اور textarea شامل کیے جائیں گے
+      return Array.from(page.querySelectorAll('input, select, textarea'));
+    }
+
+    function getControlKey(el, index) {
+      return el.id || el.name || `field_${index}`;
+    }
+
+    function captureSettingsState() {
+      const fields = {};
+      getSettingsControlElements().forEach((el, idx) => {
+        const key = getControlKey(el, idx);
+        if (el.type === 'checkbox' || el.type === 'radio') {
+          fields[key] = Boolean(el.checked);
+        } else {
+          fields[key] = el.value;
+        }
+      });
+
+      const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      return { fields, theme };
+    }
+
+    window.refreshSettingsSnapshot = function () {
+      savedSettingsSnapshot = captureSettingsState();
+    };
+
+    function isSettingsDirty() {
+      if (!savedSettingsSnapshot) return false;
+      const current = captureSettingsState();
+      return JSON.stringify(current) !== JSON.stringify(savedSettingsSnapshot);
+    }
+
+    function applySettingsState(state) {
+      if (!state) return;
+      const fields = state.fields || {};
+      getSettingsControlElements().forEach((el, idx) => {
+        const key = getControlKey(el, idx);
+        if (Object.prototype.hasOwnProperty.call(fields, key)) {
+          if (el.type === 'checkbox' || el.type === 'radio') {
+            el.checked = Boolean(fields[key]);
+          } else {
+            el.value = fields[key];
+          }
+        }
+      });
+      setTheme(state.theme === 'dark');
+    }
+
+    function saveSettingsToStorage(showMessage = true) {
+      const state = captureSettingsState();
+      try {
+        localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(state.fields));
+        localStorage.setItem(STORAGE_KEY_THEME, state.theme);
+      } catch (e) {}
+
+      savedSettingsSnapshot = state;
+      if (showMessage) {
+        showCardToast('سیٹنگ محفوظ ہو گئی');
+      }
+    }
+
+    function loadSettingsFromStorage() {
+      let savedFields = {};
+      let savedTheme = 'light';
+
+      try {
+        const rawFields = localStorage.getItem(STORAGE_KEY_SETTINGS);
+        if (rawFields) {
+          savedFields = JSON.parse(rawFields) || {};
+        }
+        const rawTheme = localStorage.getItem(STORAGE_KEY_THEME);
+        if (rawTheme === 'dark' || rawTheme === 'light') {
+          savedTheme = rawTheme;
+        }
+        const rawFmt = localStorage.getItem(STORAGE_KEY_FORMAT);
+        if (rawFmt) {
+          const parsedFmt = JSON.parse(rawFmt);
+          if (parsedFmt && typeof parsedFmt === 'object') {
+            angleFormatConfig = { ...DEFAULT_FORMAT_CONFIG, ...parsedFmt };
+            window.angleFormatConfig = angleFormatConfig;
+          }
+        }
+      } catch (e) {}
+
+      setTheme(savedTheme === 'dark');
+      applySettingsState({ fields: savedFields, theme: savedTheme });
+
+      // فارمیٹ موڈ اور علامتیں لاگو کریں
+      setAngleMode(angleFormatConfig.mode);
+
+      savedSettingsSnapshot = captureSettingsState();
+    }
+
+    // کارڈ کا ہیڈر اپڈیٹ کرنا
+    function updateCardHeader(pageKey) {
+      const meta = PAGE_HEADERS[pageKey] || PAGE_HEADERS.sun;
+      const hdr = document.getElementById('fixedCardHeader');
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+
+      const actionsHtml = pageKey === 'settings'
+        ? `
+          <div class="card-header-actions">
+            <button type="button" class="hdr-svg-btn btn-save-svg" onclick="saveSettingsToStorage(true)" title="محفوظ کریں" aria-label="محفوظ کریں">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                <polyline points="7 3 7 8 15 8"></polyline>
+              </svg>
+            </button>
+            <button type="button" class="hdr-svg-btn btn-theme-svg" id="settingsThemeBtn" onclick="toggleTheme()" title="${isDark ? 'لائٹ موڈ' : 'ڈارک موڈ'}" aria-label="ڈارک یا لائٹ موڈ">
+              ${isDark ? SUN_SVG : MOON_SVG}
+            </button>
+            <button type="button" class="hdr-svg-btn btn-reset-svg" onclick="openModal('factoryResetModal')" title="فیکٹری ری سیٹ" aria-label="فیکٹری ری سیٹ">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                <path d="M3 3v5h5"></path>
+              </svg>
+            </button>
+          </div>
+        `
+        : '';
+
+      hdr.innerHTML = `
+        <div class="card-page-badge" style="color: ${meta.color};">
+          ${meta.icon}
+          <span>${meta.title}</span>
+        </div>
+        <div class="card-header-left">
+          <div class="card-header-toast" id="cardHeaderToast" role="status" aria-live="polite"></div>
+          ${actionsHtml}
+        </div>
+      `;
+    }
+
+    // ================= ٹیبز، نیویگیشن اور بیک بٹن کنٹرول =================
+    function applyPageSwitch(pageKey, labelUrdu, pushHistory = true) {
+      if (currentAppPage !== 'settings') {
+        lastNonSettingsPage = currentAppPage;
+      }
+
+      currentAppPage = pageKey;
+      window.currentAppPage = currentAppPage;
+
+      document.querySelectorAll('.cel-tab-btn').forEach((btn) => btn.classList.remove('active'));
+      const activeTopTab = document.getElementById('tab-' + pageKey);
+      if (activeTopTab) activeTopTab.classList.add('active');
+
+      const navSetBtn = document.getElementById('nav-settings');
+      if (navSetBtn) {
+        navSetBtn.classList.toggle('active', pageKey === 'settings');
+      }
+
+      document.querySelectorAll('.celestial-page').forEach((sec) => sec.classList.remove('active'));
+      const activePage = document.getElementById('page-' + pageKey);
+      if (activePage) activePage.classList.add('active');
+
+      updateCardHeader(pageKey);
+
+      if (pageKey === 'settings') {
+        // سیٹنگ پر آتے وقت تازہ اسنیپ شاٹ محفوظ کریں تاکہ ہر نئی تبدیلی درست پکڑی جائے
+        savedSettingsSnapshot = savedSettingsSnapshot || captureSettingsState();
+      }
+
+      const cardBody = document.querySelector('.fixed-card-body');
+      if (cardBody) cardBody.scrollTop = 0;
+
+      if (pushHistory && history.pushState) {
+        history.pushState({ page: pageKey }, '', `#${pageKey}`);
+      }
+
+      if (labelUrdu) {
+        showYellowToast(labelUrdu);
+      }
+    }
+
+    function switchAppPage(pageKey, labelUrdu, skipDirtyCheck = false) {
+      if (pageKey === currentAppPage) return;
+
+      // اگر صارف سیٹنگ صفحے پر ہے اور غیر محفوظ تبدیلیاں موجود ہیں
+      if (!skipDirtyCheck && currentAppPage === 'settings' && isSettingsDirty()) {
+        pendingNavigation = { type: 'page', pageKey, labelUrdu };
+        openModal('unsavedSettingsModal');
+        return;
+      }
+
+      applyPageSwitch(pageKey, labelUrdu, true);
+    }
+
+    // پاپ اپ: محفوظ کریں بٹن
+    function confirmSaveAndLeaveSettings() {
+      saveSettingsToStorage(false);
+      closeModal('unsavedSettingsModal');
+      showYellowToast('سیٹنگ محفوظ ہو گئی');
+
+      const target = pendingNavigation;
+      pendingNavigation = null;
+
+      if (target && target.type === 'page') {
+        applyPageSwitch(target.pageKey, target.labelUrdu, true);
+      } else if (target && target.type === 'back') {
+        applyPageSwitch(lastNonSettingsPage || 'sun', (PAGE_HEADERS[lastNonSettingsPage] || PAGE_HEADERS.sun).title, false);
+      }
+    }
+
+    // پاپ اپ: رد کریں بٹن
+    function confirmDiscardAndLeaveSettings() {
+      applySettingsState(savedSettingsSnapshot);
+      closeModal('unsavedSettingsModal');
+      showYellowToast('تبدیلیاں رد کر دی گئیں');
+
+      const target = pendingNavigation;
+      pendingNavigation = null;
+
+      if (target && target.type === 'page') {
+        applyPageSwitch(target.pageKey, target.labelUrdu, true);
+      } else if (target && target.type === 'back') {
+        applyPageSwitch(lastNonSettingsPage || 'sun', (PAGE_HEADERS[lastNonSettingsPage] || PAGE_HEADERS.sun).title, false);
+      }
+    }
+
+    // پاپ اپ: منسوخ / کراس بٹن (سیٹنگ پر ہی رہیں)
+    function cancelUnsavedModal() {
+      pendingNavigation = null;
+      closeModal('unsavedSettingsModal');
+    }
+
+    // براؤزر / موبائل کے بیک بٹن کو ہینڈل کرنا
+    window.addEventListener('popstate', (event) => {
+      if (suppressNextPopState) {
+        suppressNextPopState = false;
+        return;
+      }
+
+      if (currentAppPage === 'settings' && isSettingsDirty()) {
+        // یوزر کو فی الحال سیٹنگ پر ہی روک کر پاپ اپ دکھائیں
+        suppressNextPopState = true;
+        history.pushState({ page: 'settings' }, '', '#settings');
+        pendingNavigation = { type: 'back' };
+        openModal('unsavedSettingsModal');
+        return;
+      }
+
+      const targetPage = (event.state && event.state.page) ? event.state.page : 'sun';
+      const meta = PAGE_HEADERS[targetPage] || PAGE_HEADERS.sun;
+      applyPageSwitch(targetPage, meta.title, false);
+    });
+
+    // صفحہ ری لوڈ یا بند کرتے وقت غیر محفوظ تبدیلیوں پر انتباہ
+    window.addEventListener('beforeunload', (e) => {
+      if (currentAppPage === 'settings' && isSettingsDirty()) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    // ================= زاویہ / ٹائم فارمیٹ پاپ اوور =================
+    function toggleFormatPopover() {
+      const pop = document.getElementById('formatPopover');
+      const btn = document.getElementById('formatToggleBtn');
+      const willOpen = !pop.classList.contains('open');
+      pop.classList.toggle('open', willOpen);
+      btn.classList.toggle('active-btn', willOpen);
+    }
+
+    function closeFormatPopover() {
+      document.getElementById('formatPopover').classList.remove('open');
+      document.getElementById('formatToggleBtn').classList.remove('active-btn');
+    }
+
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('formatMenuWrap');
+      if (wrap && !wrap.contains(e.target)) {
+        closeFormatPopover();
+      }
+    });
+
+    function setAngleMode(mode) {
+      angleFormatConfig.mode = (mode === 'decimal' || mode === 'time') ? mode : 'dms';
+      window.angleFormatConfig = angleFormatConfig;
+
+      document.getElementById('btnModeDms').classList.toggle('active', angleFormatConfig.mode === 'dms');
+      document.getElementById('btnModeTime').classList.toggle('active', angleFormatConfig.mode === 'time');
+      document.getElementById('btnModeDec').classList.toggle('active', angleFormatConfig.mode === 'decimal');
+
+      document.getElementById('dmsSymbolsSection').style.display = angleFormatConfig.mode === 'decimal' ? 'none' : 'grid';
+
+      if (angleFormatConfig.mode === 'time') {
+        document.getElementById('sym-deg').value = angleFormatConfig.timeHourSym ?? ':';
+        document.getElementById('sym-min').value = angleFormatConfig.timeMinSym ?? ':';
+        document.getElementById('sym-sec').value = angleFormatConfig.timeSecSym ?? '';
+        document.getElementById('formatMiniBadge').textContent = angleFormatConfig.timeHourSym || ':';
+      } else if (angleFormatConfig.mode === 'dms') {
+        document.getElementById('sym-deg').value = angleFormatConfig.degSym ?? '°';
+        document.getElementById('sym-min').value = angleFormatConfig.minSym ?? '′';
+        document.getElementById('sym-sec').value = angleFormatConfig.secSym ?? '″';
+        document.getElementById('formatMiniBadge').textContent = angleFormatConfig.degSym || '°';
+      } else {
+        document.getElementById('formatMiniBadge').textContent = 'Dec';
+      }
+      updateFormatPreview();
+    }
+
+    function onCustomSymbolInput() {
+      if (angleFormatConfig.mode === 'decimal') return;
+      const s1 = document.getElementById('sym-deg').value;
+      const s2 = document.getElementById('sym-min').value;
+      const s3 = document.getElementById('sym-sec').value;
+      if (angleFormatConfig.mode === 'time') {
+        angleFormatConfig.timeHourSym = s1;
+        angleFormatConfig.timeMinSym = s2;
+        angleFormatConfig.timeSecSym = s3;
+        document.getElementById('formatMiniBadge').textContent = s1 || ':';
+      } else {
+        angleFormatConfig.degSym = s1;
+        angleFormatConfig.minSym = s2;
+        angleFormatConfig.secSym = s3;
+        document.getElementById('formatMiniBadge').textContent = s1 || '°';
+      }
+      window.angleFormatConfig = angleFormatConfig;
+      updateFormatPreview();
+    }
+
+    function saveAngleSettings() {
+      if (angleFormatConfig.mode !== 'decimal') {
+        onCustomSymbolInput();
+      }
+      try {
+        localStorage.setItem(STORAGE_KEY_FORMAT, JSON.stringify(angleFormatConfig));
+      } catch (e) {}
+      updateFormatPreview();
+      closeFormatPopover();
+      showCardToast('علامتیں محفوظ ہو گئیں');
+    }
+
+    function updateFormatPreview() {
+      const sample = 23.439278;
+      const el = document.getElementById('formatPreview');
+      if (angleFormatConfig.mode === 'decimal') {
+        el.textContent = sample.toFixed(ANGLE_DEC_PLACES);
+        return;
+      }
+      const d = Math.floor(sample);
+      const remMin = (sample - d) * 60;
+      const m = Math.floor(remMin);
+      const s = (remMin - m) * 60;
+      const mm = String(m).padStart(2, '0');
+      const ss = s.toFixed(DECIMAL_PLACES).padStart(3 + DECIMAL_PLACES, '0');
+
+      const isTime = angleFormatConfig.mode === 'time';
+      const s1 = isTime ? (angleFormatConfig.timeHourSym ?? ':') : (angleFormatConfig.degSym ?? '°');
+      const s2 = isTime ? (angleFormatConfig.timeMinSym ?? ':') : (angleFormatConfig.minSym ?? '′');
+      const s3 = isTime ? (angleFormatConfig.timeSecSym ?? '')  : (angleFormatConfig.secSym ?? '″');
+      const sep = (s1 === ':' && s2 === ':') ? '' : ' ';
+      el.textContent = `${d}${s1}${sep}${mm}${s2}${sep}${ss}${s3}`;
+    }
+
+    // ================= سلائیڈ مینو ڈراور =================
+    function openDrawer() {
+      document.getElementById('navDrawer').classList.add('open');
+      document.getElementById('drawerBackdrop').classList.add('open');
+    }
+
+    function closeDrawer() {
+      document.getElementById('navDrawer').classList.remove('open');
+      document.getElementById('drawerBackdrop').classList.remove('open');
+    }
+
+    // ================= ڈارک / لائٹ تھیم =================
+    function setTheme(isDark) {
+      const html = document.documentElement;
+      const themeBtn = document.getElementById('settingsThemeBtn');
+
+      if (isDark) {
+        html.setAttribute('data-theme', 'dark');
+        if (themeBtn) {
+          themeBtn.innerHTML = SUN_SVG;
+          themeBtn.title = 'لائٹ موڈ';
+        }
+      } else {
+        html.removeAttribute('data-theme');
+        if (themeBtn) {
+          themeBtn.innerHTML = MOON_SVG;
+          themeBtn.title = 'ڈارک موڈ';
+        }
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      setTheme(!isDark);
+      showCardToast(!isDark ? 'ڈارک موڈ (محفوظ کریں)' : 'لائٹ موڈ (محفوظ کریں)');
+    }
+
+    // ================= تاریخ و وقت ان پٹس اور ریڈ آؤٹ =================
+    function syncTopReadout() {
+      const f = document.InForm;
+      const yRaw = f.year.value.trim();
+      const mRaw = f.month.value.trim();
+      const dRaw = f.day.value.trim();
+
+      const hRaw = f.hour.value.trim();
+      const minRaw = f.minute.value.trim();
+      const sRaw = f.second.value.trim();
+
+      const dateEl = document.getElementById('displayDate');
+      const timeEl = document.getElementById('displayTime');
+
+      if (!yRaw && !mRaw && !dRaw) {
+        dateEl.textContent = '----/--/--';
+      } else {
+        const yNum = parseSimpleNum(yRaw);
+        const mNum = parseSimpleNum(mRaw);
+        const dNum = parseSimpleNum(dRaw);
+        const yy = Number.isInteger(yNum) ? formatYearNumber(yNum) : (yRaw || '----');
+        const mm = (Number.isInteger(mNum) && mNum >= 0) ? String(mNum).padStart(2, '0') : (mRaw || '--');
+        const dd = (Number.isInteger(dNum) && dNum >= 0) ? String(dNum).padStart(2, '0') : (dRaw || '--');
+        dateEl.textContent = `${yy}-${mm}-${dd}`;
+      }
+
+      if (!hRaw && !minRaw && !sRaw) {
+        timeEl.textContent = '--:--:--.---';
+      } else {
+        const hNum = parseSimpleNum(hRaw);
+        const minNum = parseSimpleNum(minRaw);
+        const sNum = parseSimpleNum(sRaw);
+
+        const hh = (Number.isInteger(hNum) && hNum >= 0) ? String(hNum).padStart(2, '0') : (hRaw || '00');
+        const mi = (Number.isInteger(minNum) && minNum >= 0) ? String(minNum).padStart(2, '0') : (minRaw || '00');
+        let ss = '00.000';
+        if (sRaw !== '') {
+          if (Number.isFinite(sNum)) {
+            const rounded = Number(sNum.toFixed(DECIMAL_PLACES));
+            const sign = rounded < 0 ? '-' : '';
+            const parts = Math.abs(rounded).toFixed(DECIMAL_PLACES).split('.');
+            ss = `${sign}${parts[0].padStart(2, '0')}.${parts[1]}`;
+          } else {
+            ss = sRaw;
+          }
+        }
+        timeEl.textContent = `${hh}:${mi}:${ss}`;
+      }
+    }
+
+    function fillTodayOnly() {
+      const now = new Date();
+      document.InForm.year.value = now.getFullYear();
+      document.InForm.month.value = String(now.getMonth() + 1).padStart(2, '0');
+      document.InForm.day.value = String(now.getDate()).padStart(2, '0');
+      syncTopReadout();
+    }
+
+    function fillNowTimeOnly() {
+      const now = new Date();
+      document.InForm.hour.value = String(now.getHours()).padStart(2, '0');
+      document.InForm.minute.value = String(now.getMinutes()).padStart(2, '0');
+      const secWithDecimal = (now.getSeconds() + now.getMilliseconds() / 1000).toFixed(DECIMAL_PLACES);
+      document.InForm.second.value = secWithDecimal.padStart(3 + DECIMAL_PLACES, '0');
+      syncTopReadout();
+    }
+
+    function setNowDateTime() {
+      fillTodayOnly();
+      fillNowTimeOnly();
+      showYellowToast('موجودہ وقت درج');
+    }
+
+    // ================= پاپ اپ ڈائیلاگز =================
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+      if (id === 'dateModal') {
+        setTimeout(() => document.getElementById('in-year').focus(), 60);
+      } else if (id === 'timeModal') {
+        setTimeout(() => document.getElementById('in-hour').focus(), 60);
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function backdropClose(e, id) {
+      if (e.target.id === id) {
+        if (id === 'dateModal') saveDateModal();
+        else if (id === 'timeModal') saveTimeModal();
+        else if (id === 'unsavedSettingsModal') cancelUnsavedModal();
+        else closeModal(id);
+      }
+    }
+
+    function saveDateModal() {
+      syncTopReadout();
+      closeModal('dateModal');
+    }
+
+    function saveTimeModal() {
+      syncTopReadout();
+      closeModal('timeModal');
+    }
+
+    // ================= فیکٹری ری سیٹ (صرف اسی کے ذریعے سیٹنگ اور اسٹوریج صاف ہوگا) =================
+    function confirmFactoryReset() {
+      try {
+        localStorage.removeItem(STORAGE_KEY_SETTINGS);
+        localStorage.removeItem(STORAGE_KEY_THEME);
+        localStorage.removeItem(STORAGE_KEY_FORMAT);
+      } catch (e) {}
+
+      angleFormatConfig = { ...DEFAULT_FORMAT_CONFIG };
+      window.angleFormatConfig = angleFormatConfig;
+
+      clearContainerInputs(document.getElementById('page-settings'));
+      setAngleMode('dms');
+      setTheme(false);
+
+      savedSettingsSnapshot = captureSettingsState();
+
+      closeModal('factoryResetModal');
+      if (navigator.vibrate) navigator.vibrate(35);
+      showCardToast('فیکٹری ری سیٹ مکمل');
+    }
+
+    // ================= حل اور صاف بٹن =================
+    function onSolveAction() {
+      const f = document.InForm;
+      if (!f.year.value.trim() && !f.month.value.trim() && !f.day.value.trim()) {
+        fillTodayOnly();
+      }
+      if (!f.hour.value.trim() && !f.minute.value.trim() && !f.second.value.trim()) {
+        fillNowTimeOnly();
+      }
+      syncTopReadout();
+      showYellowToast('حل');
+    }
+
+    function clearContainerInputs(container) {
+      if (!container) return;
+      container.querySelectorAll('input, select, textarea').forEach((el) => {
+        if (el.type === 'checkbox' || el.type === 'radio') {
+          el.checked = el.defaultChecked;
+        } else if (el.tagName === 'SELECT') {
+          el.selectedIndex = 0;
+        } else {
+          el.value = el.dataset.defaultValue !== undefined ? el.dataset.defaultValue : '';
+        }
+      });
+    }
+
+    // سادہ کلک: صرف موجودہ صفحہ صاف (سیٹنگ صفحے پر کلک کرنے پر سیٹنگز محفوظ رہیں گی)
+    function clearCurrentPage() {
+      const activePage = document.querySelector('.celestial-page.active');
+      if (!activePage) return;
+
+      if (activePage.id === 'page-settings') {
+        showYellowToast('سیٹنگز کے لیے صرف فیکٹری ری سیٹ استعمال کریں');
+        return;
+      }
+
+      clearContainerInputs(activePage);
+      showYellowToast('موجودہ صفحہ صاف');
+    }
+
+    // لانگ پریس: سیٹنگ کے علاوہ تمام صفحات صاف
+    function clearAllPagesExceptSettings() {
+      document.querySelectorAll('.celestial-page:not(#page-settings)').forEach(clearContainerInputs);
+      if (navigator.vibrate) navigator.vibrate(40);
+      showYellowToast('تمام صفحات صاف (سیٹنگ محفوظ)');
+    }
+
+    (function setupClearButton() {
+      const btn = document.getElementById('nav-clear');
+      if (!btn) return;
+
+      let timer = null;
+      let isLongPress = false;
+
+      function cancelHold() {
+        clearTimeout(timer);
+        timer = null;
+        btn.classList.remove('holding');
+      }
+
+      btn.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        isLongPress = false;
+        btn.classList.add('holding');
+        timer = setTimeout(() => {
+          isLongPress = true;
+          cancelHold();
+          clearAllPagesExceptSettings();
+        }, 550);
+      });
+
+      btn.addEventListener('pointerup', cancelHold);
+      btn.addEventListener('pointerleave', cancelHold);
+      btn.addEventListener('pointercancel', cancelHold);
+
+      btn.addEventListener('click', (e) => {
+        if (isLongPress) {
+          isLongPress = false;
+          e.preventDefault();
+          return;
+        }
+        clearCurrentPage();
+      });
+    })();
+
+    // Esc بٹن سے پاپ اپ اور مینو بند کرنا
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      closeFormatPopover();
+      closeDrawer();
+      if (document.getElementById('dateModal').classList.contains('open')) saveDateModal();
+      if (document.getElementById('timeModal').classList.contains('open')) saveTimeModal();
+      if (document.getElementById('unsavedSettingsModal').classList.contains('open')) cancelUnsavedModal();
+      if (document.getElementById('factoryResetModal').classList.contains('open')) closeModal('factoryResetModal');
+    });
+
+    // ================= ٹوسٹ اطلاعات =================
+    let yellowToastTimer;
+    function showYellowToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toastText');
+      if (!toast || !toastText) return;
+
+      clearTimeout(yellowToastTimer);
+      toast.classList.remove('marquee');
+      toastText.style.animation = 'none';
+      toastText.style.removeProperty('--toast-shift');
+      toastText.textContent = msg;
+      toast.classList.add('show');
+
+      const overflow = Math.ceil(toastText.scrollWidth - toast.clientWidth);
+      let hideDelay = 1800;
+
+      if (overflow > 1) {
+        const scrollMs = Math.max(1800, Math.round((overflow / 45) * 1000));
+        const animMs = Math.round(scrollMs / 0.7);
+        toast.classList.add('marquee');
+        toastText.style.setProperty('--toast-shift', `${overflow}px`);
+        void toastText.offsetWidth;
+        toastText.style.animation = `toastFloatLTR ${animMs}ms linear 1 forwards`;
+        hideDelay = animMs + 300;
+      } else {
+        toastText.style.animation = '';
+      }
+
+      yellowToastTimer = setTimeout(() => toast.classList.remove('show'), hideDelay);
+    }
+
+    let cardToastTimer;
+    function showCardToast(msg) {
+      const toast = document.getElementById('cardHeaderToast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(cardToastTimer);
+      cardToastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    // ================= ابتدائی سیٹ اپ =================
+    loadSettingsFromStorage();
+    updateCardHeader('sun');
+    if (history.replaceState) {
+      history.replaceState({ page: 'sun' }, '', '#sun');
+    }
+    fillTodayOnly();
+    fillNowTimeOnly();
+  </script>
+
+  <script src="myAlert-card.js"></script>
+  <script src="myIersEngine.js"></script>
+  <script src="myFields.js"></script>
+  <script src="myRunner.js"></script>
+  <script src="myTimeScale.js"></script>
+  <script src="myFormulasPage.js"></script>
+  <script src="myScript.js"></script>
+
+
+</body>
+</html>
