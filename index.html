@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a">
   <title>زیج و تقویم</title>
   <link rel="manifest" href="./manifest.json">
-<link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <style>
     :root {
       --bg-page: #eef2f6;
@@ -260,6 +260,24 @@
       min-width: 0;
       flex: 1;
     }
+
+    .app-close-btn {
+      flex-shrink: 0;
+      width: 26px;
+      height: 24px;
+      padding: 0;
+      border-radius: 7px;
+      border: 1px solid rgba(220, 38, 38, 0.35);
+      background: rgba(220, 38, 38, 0.1);
+      color: #dc2626;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .app-close-btn:hover { background: rgba(220, 38, 38, 0.18); }
+    .app-close-btn:active { transform: scale(0.92); }
 
     .strip-toast {
       font-size: 0.78rem;
@@ -580,21 +598,22 @@
       color: #ffffff;
     }
 
-    /* ================= 2. مرکزی فکسڈ کارڈ ================= */
+    /* ================= 2. مرکزی فلوئڈ کارڈ ================= */
     .app-content {
       flex: 1;
       min-height: 0;
       width: 100%;
       max-width: 1100px;
       margin: 0 auto;
-      padding: 8px;
+      padding: clamp(6px, 1.1dvh, 10px) clamp(6px, 1.8vw, 10px);
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
 
     .main-fixed-card {
-      flex: 1;
+      flex: 0 1 auto;
+      max-height: 100%;
       min-height: 0;
       background: var(--bg-surface);
       border: 1px solid var(--border-color);
@@ -713,9 +732,9 @@
     .hdr-svg-btn.btn-reset-svg:hover { background: rgba(220, 38, 38, 0.2); }
 
     .fixed-card-body {
-      flex: 1;
+      flex: 1 1 auto;
       min-height: 0;
-      padding: 10px;
+      padding: clamp(7px, 1.2dvh, 11px);
       overflow-y: auto;
       overscroll-behavior: contain;
     }
@@ -1073,6 +1092,12 @@
 
         <div class="yellow-left-group">
           <div class="strip-toast" id="toast" role="status" aria-live="polite"><span class="strip-toast-text" id="toastText"></span></div>
+          <button type="button" class="app-close-btn" id="appCloseBtn" onclick="closeApp()" title="ایپ بند کریں" aria-label="ایپ بند کریں">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
         </div>
       </div>
     </div>
@@ -1111,7 +1136,7 @@
     </div>
   </aside>
 
-  <!-- 2. مرکزی فکسڈ کارڈ -->
+  <!-- 2. مرکزی فلوئڈ کارڈ -->
   <main class="app-content" id="mainContent">
     <form name="InForm" id="InForm"></form>
 
@@ -1438,7 +1463,6 @@
     function getSettingsControlElements() {
       const page = document.getElementById('page-settings');
       if (!page) return [];
-      // سیٹنگ صفحے کے تمام input، select اور textarea شامل کیے جائیں گے
       return Array.from(page.querySelectorAll('input, select, textarea'));
     }
 
@@ -1526,7 +1550,6 @@
       setTheme(savedTheme === 'dark');
       applySettingsState({ fields: savedFields, theme: savedTheme });
 
-      // فارمیٹ موڈ اور علامتیں لاگو کریں
       setAngleMode(angleFormatConfig.mode);
 
       savedSettingsSnapshot = captureSettingsState();
@@ -1598,7 +1621,6 @@
       updateCardHeader(pageKey);
 
       if (pageKey === 'settings') {
-        // سیٹنگ پر آتے وقت تازہ اسنیپ شاٹ محفوظ کریں تاکہ ہر نئی تبدیلی درست پکڑی جائے
         savedSettingsSnapshot = savedSettingsSnapshot || captureSettingsState();
       }
 
@@ -1617,7 +1639,6 @@
     function switchAppPage(pageKey, labelUrdu, skipDirtyCheck = false) {
       if (pageKey === currentAppPage) return;
 
-      // اگر صارف سیٹنگ صفحے پر ہے اور غیر محفوظ تبدیلیاں موجود ہیں
       if (!skipDirtyCheck && currentAppPage === 'settings' && isSettingsDirty()) {
         pendingNavigation = { type: 'page', pageKey, labelUrdu };
         openModal('unsavedSettingsModal');
@@ -1627,7 +1648,6 @@
       applyPageSwitch(pageKey, labelUrdu, true);
     }
 
-    // پاپ اپ: محفوظ کریں بٹن
     function confirmSaveAndLeaveSettings() {
       saveSettingsToStorage(false);
       closeModal('unsavedSettingsModal');
@@ -1643,7 +1663,6 @@
       }
     }
 
-    // پاپ اپ: رد کریں بٹن
     function confirmDiscardAndLeaveSettings() {
       applySettingsState(savedSettingsSnapshot);
       closeModal('unsavedSettingsModal');
@@ -1659,13 +1678,11 @@
       }
     }
 
-    // پاپ اپ: منسوخ / کراس بٹن (سیٹنگ پر ہی رہیں)
     function cancelUnsavedModal() {
       pendingNavigation = null;
       closeModal('unsavedSettingsModal');
     }
 
-    // براؤزر / موبائل کے بیک بٹن کو ہینڈل کرنا
     window.addEventListener('popstate', (event) => {
       if (suppressNextPopState) {
         suppressNextPopState = false;
@@ -1673,7 +1690,6 @@
       }
 
       if (currentAppPage === 'settings' && isSettingsDirty()) {
-        // یوزر کو فی الحال سیٹنگ پر ہی روک کر پاپ اپ دکھائیں
         suppressNextPopState = true;
         history.pushState({ page: 'settings' }, '', '#settings');
         pendingNavigation = { type: 'back' };
@@ -1686,7 +1702,6 @@
       applyPageSwitch(targetPage, meta.title, false);
     });
 
-    // صفحہ ری لوڈ یا بند کرتے وقت غیر محفوظ تبدیلیوں پر انتباہ
     window.addEventListener('beforeunload', (e) => {
       if (currentAppPage === 'settings' && isSettingsDirty()) {
         e.preventDefault();
@@ -1804,6 +1819,21 @@
     function closeDrawer() {
       document.getElementById('navDrawer').classList.remove('open');
       document.getElementById('drawerBackdrop').classList.remove('open');
+    }
+
+    // ================= ایپ بند کرنے کا بٹن =================
+    function closeApp() {
+      if (currentAppPage === 'settings' && isSettingsDirty()) {
+        pendingNavigation = { type: 'back' };
+        openModal('unsavedSettingsModal');
+        return;
+      }
+      try { window.close(); } catch (e) {}
+      setTimeout(() => {
+        if (!window.closed) {
+          showYellowToast('ایپ بند کرنے کے لیے Back یا Home بٹن استعمال کریں');
+        }
+      }, 150);
     }
 
     // ================= ڈارک / لائٹ تھیم =================
@@ -1938,7 +1968,7 @@
       closeModal('timeModal');
     }
 
-    // ================= فیکٹری ری سیٹ (صرف اسی کے ذریعے سیٹنگ اور اسٹوریج صاف ہوگا) =================
+    // ================= فیکٹری ری سیٹ =================
     function confirmFactoryReset() {
       try {
         localStorage.removeItem(STORAGE_KEY_SETTINGS);
@@ -1986,7 +2016,6 @@
       });
     }
 
-    // سادہ کلک: صرف موجودہ صفحہ صاف (سیٹنگ صفحے پر کلک کرنے پر سیٹنگز محفوظ رہیں گی)
     function clearCurrentPage() {
       const activePage = document.querySelector('.celestial-page.active');
       if (!activePage) return;
@@ -2000,7 +2029,6 @@
       showYellowToast('موجودہ صفحہ صاف');
     }
 
-    // لانگ پریس: سیٹنگ کے علاوہ تمام صفحات صاف
     function clearAllPagesExceptSettings() {
       document.querySelectorAll('.celestial-page:not(#page-settings)').forEach(clearContainerInputs);
       if (navigator.vibrate) navigator.vibrate(40);
@@ -2117,12 +2145,12 @@
   <script src="myScript.js"></script>
 
   <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
-  }
-</script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
 
 </body>
 </html>
