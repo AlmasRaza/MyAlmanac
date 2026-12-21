@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zij-app-v1';
+const CACHE_NAME = 'zij-app-v2';
 const ASSETS = [
   './',
   './index.html',
