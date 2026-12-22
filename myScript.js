@@ -13,6 +13,7 @@ Moon();
 Polaris();
 MoonPhase();
 Weekday();
+NewMoon(); 
 Output();
 window.status = "Done.";
 }
@@ -39,12 +40,23 @@ return Math.tan(dtr*x);
 }
 
 //Normalize large angles
-function norm_360_deg(x)
-{
-while (x<0) {
-x+=360;
+//function norm_360_deg(x)
+//{
+//while (x<0) {
+//x+=360;
+//}
+//return x%360;
+//}
+
+function norm_360_deg(x) {
+  var r = x % 360;
+  return r < 0 ? r + 360 : r;
 }
-return x%360;
+function norm_180_deg(x) {
+  var r = x % 360;
+  if (r < 0) r += 360;
+  if (r > 180) r -= 360;
+  return r === 0 ? 0 : r;
 }
 
 
@@ -1130,12 +1142,404 @@ for(var ur = 0; ur < ur_week.length; ur++)
 if (res == ur) UR_DoW = ur_week[ur];
 }
 //اردو اور انگریزی ایام کے نام کا اختتام۔
+
+//نیومون کا آغاز
+var NewMoonText = "";
+var NewMoonInfo = null;
+
+function NewMoon() {
+  var root = (typeof window !== 'undefined') ? window : globalThis;
+
+  if (
+    typeof root.jdToCalendar !== 'function' ||
+    typeof root.Sun !== 'function' ||
+    typeof root.Moon !== 'function'
+  ) {
+    NewMoonText = "";
+    NewMoonInfo = null;
+    root.NewMoonInfo = null;
+    return NewMoonText;
+  }
+
+  var hasLiveJDE = (typeof root.JDE !== 'undefined' && Number.isFinite(Number(root.JDE)));
+  var hasLiveTE = (typeof root.TE !== 'undefined' && Number.isFinite(Number(root.TE)));
+
+  // بعینہٖ وہی JDE استعمال کریں جس پر Main() / TimeMeasures() نے حساب کیا ہے
+  var origJDE = hasLiveJDE
+    ? Number(root.JDE)
+    : (hasLiveTE ? 2451545 + Number(root.TE) * 36525 : NaN);
+
+  if (!Number.isFinite(origJDE)) {
+    NewMoonText = "";
+    NewMoonInfo = null;
+    root.NewMoonInfo = null;
+    return NewMoonText;
+  }
+
+  var DAY_SEC = 86400;
+  var J2000_JD = 2451545;
+  var SYNODIC_MONTH = 29.530588853;
+  var DERIV_DT = 1 / 144; // 10 منٹ (دن کے حصے میں)
+  var MAX_ACCEPT_ERR_DEG = 1e-4; // ~0.03 سیکنڈ کی حفاظتی حد
+
+  // JDE اور (JDE - J2000) دونوں کی float64 حد کے مطابق متحرک کم از کم چوڑائی
+  function getMinWidthDays(jdVal) {
+    var scale = Math.max(Math.abs(jdVal), Math.abs(jdVal - J2000_JD));
+    return Math.max(1e-8, scale * 4e-15);
+  }
+
+  // Moon() کے Lmoon_mean کے ULP کے مطابق متحرک زاویاتی رواداری
+  function getAngleTolDeg(jdVal) {
+    var estTE = Math.abs((jdVal - J2000_JD) / 36525);
+    var estLmoonAbs = Math.max(360, 481268 * estTE);
+    var lmoonUlp = estLmoonAbs * 2.220446049250313e-16;
+    var timeUlpDeg = getMinWidthDays(jdVal) * 14.5;
+    return Math.max(1e-7, lmoonUlp * 32, timeUlpDeg * 0.25);
+  }
+
+  // ~1 ملی سیکنڈ کی حد (toFixed(3) راؤنڈنگ کے مطابق، تاکہ اگلا اجتماع ملے مگر 0.01s پہلے کا نہ چھوٹے)
+  var MIN_ADVANCE = Math.max(1.2e-8, getMinWidthDays(origJDE) * 1.2);
+
+  function norm360(x) {
+    if (!Number.isFinite(x)) return NaN;
+    var r = x % 360;
+    if (r < 0) r += 360;
+    return r >= 360 ? 0 : r;
+  }
+
+  function signedDiffDeg(a, b) {
+    var d = norm360(a - b);
+    if (!Number.isFinite(d)) return NaN;
+    return (d > 180) ? d - 360 : d;
+  }
+
+  function applyJDEVars(targetJDE) {
+    var t = (targetJDE - J2000_JD) / 36525;
+    var t2 = t * t;
+    var tau = 0.1 * t;
+    var tau2 = tau * tau;
+
+    root.JDE = targetJDE;
+    root.TE = t;
+    root.TE2 = t2;
+    root.TE3 = t2 * t;
+    root.TE4 = t2 * t2;
+    root.TE5 = root.TE4 * t;
+
+    root.Tau = tau;
+    root.Tau2 = tau2;
+    root.Tau3 = tau2 * tau;
+    root.Tau4 = tau2 * tau2;
+    root.Tau5 = root.Tau4 * tau;
+  }
+
+  function calcDiff(targetJDE) {
+    applyJDEVars(targetJDE);
+    root.Sun();
+    root.Moon();
+    return signedDiffDeg(Number(root.lambdaMapp), Number(root.lambda));
+  }
+
+  function pickCloserEndpoint(lo, fLo, hi, fHi) {
+    var errLo = Math.abs(fLo);
+    var errHi = Math.abs(fHi);
+    var bestErr = Math.min(errLo, errHi);
+    if (!Number.isFinite(bestErr) || bestErr >= MAX_ACCEPT_ERR_DEG) return NaN;
+    return (errLo <= errHi) ? lo : hi;
+  }
+
+  // بریکٹڈ سیف گارڈڈ نیوٹن-بائی سیکشن (ULP-محفوظ، ±180° بدر کی چھلانگ سے محفوظ)
+  function findBracketAndSolve(seedJDE) {
+    if (!Number.isFinite(seedJDE)) return NaN;
+    var angTol = getAngleTolDeg(seedJDE);
+    var fSeed = calcDiff(seedJDE);
+    if (!Number.isFinite(fSeed)) return NaN;
+    if (Math.abs(fSeed) <= angTol) return seedJDE;
+
+    var dir = fSeed < 0 ? 1 : -1;
+    var stepDays = 0.5;
+    var a = seedJDE;
+    var fa = fSeed;
+    var lo = NaN, hi = NaN, fLo = NaN, fHi = NaN;
+
+    // ±8 دن تک قریبی صفر (اجتماع) کو بریکٹ کریں
+    for (var s = 1; s <= 16; s++) {
+      var b = seedJDE + dir * stepDays * s;
+      var fb = calcDiff(b);
+      if (!Number.isFinite(fb)) return NaN;
+      if (Math.abs(fb) <= angTol) return b;
+
+      if (dir > 0 && fa < 0 && fb > 0 && Math.abs(fa) < 90 && Math.abs(fb) < 90) {
+        lo = a; fLo = fa; hi = b; fHi = fb;
+        break;
+      }
+      if (dir < 0 && fa > 0 && fb < 0 && Math.abs(fa) < 90 && Math.abs(fb) < 90) {
+        lo = b; fLo = fb; hi = a; fHi = fa;
+        break;
+      }
+      a = b;
+      fa = fb;
+    }
+
+    if (!Number.isFinite(lo) || !Number.isFinite(hi) || !(fLo < 0 && fHi > 0)) {
+      return NaN;
+    }
+
+    var t = lo + 0.5 * (hi - lo);
+    var prevWidth = hi - lo;
+    var forceBisect = false;
+
+    for (var iter = 0; iter < 60; iter++) {
+      var curWidth = hi - lo;
+      var minWidth = getMinWidthDays(t);
+      angTol = getAngleTolDeg(t);
+
+      if (curWidth <= minWidth || t <= lo || t >= hi) {
+        return pickCloserEndpoint(lo, fLo, hi, fHi);
+      }
+
+      var ft = calcDiff(t);
+      if (!Number.isFinite(ft)) return NaN;
+      if (Math.abs(ft) <= angTol) return t;
+
+      if (ft < 0) {
+        lo = t; fLo = ft;
+      } else {
+        hi = t; fHi = ft;
+      }
+
+      curWidth = hi - lo;
+      if (curWidth <= minWidth) {
+        return pickCloserEndpoint(lo, fLo, hi, fHi);
+      }
+
+      var nextT = NaN;
+      if (!forceBisect) {
+        var hDeriv = Math.max(DERIV_DT, minWidth * 1000);
+        var dPrev = calcDiff(t - hDeriv);
+        var dNext = calcDiff(t + hDeriv);
+        if (Number.isFinite(dPrev) && Number.isFinite(dNext)) {
+          var delta = dNext - dPrev;
+          if (delta < -180) delta += 360;
+          if (delta > 180) delta -= 360;
+          var speed = delta / (2 * hDeriv);
+          if (Number.isFinite(speed) && speed > 1.0) {
+            var cand = t - (ft / speed);
+            if (cand > lo && cand < hi) {
+              nextT = cand;
+            }
+          }
+        }
+      }
+
+      if (!Number.isFinite(nextT)) {
+        nextT = lo + 0.5 * curWidth;
+      }
+      if (nextT <= lo || nextT >= hi) {
+        return pickCloserEndpoint(lo, fLo, hi, fHi);
+      }
+
+      forceBisect = (curWidth > 0.7 * prevWidth);
+      prevWidth = curWidth;
+      t = nextT;
+    }
+
+    return pickCloserEndpoint(lo, fLo, hi, fHi);
+  }
+
+  function readSettingsDeltaT() {
+    var deltaEl = (document.forms && document.forms['InForm'] && document.forms['InForm'].elements['delta'])
+      || document.getElementById('in-delta');
+    if (deltaEl) {
+      var raw = String(deltaEl.value || '').trim();
+      if (raw !== '') {
+        var val = (typeof root.evalMathExpr === 'function')
+          ? root.evalMathExpr(raw)
+          : Number(raw);
+        if (Number.isFinite(val)) return val;
+      }
+    }
+    return (typeof root.deltaT !== 'undefined' && Number.isFinite(Number(root.deltaT)))
+      ? Number(root.deltaT)
+      : 0;
+  }
+
+  function readGmtHours() {
+    var gmtEl = (document.forms && document.forms['InForm'] && document.forms['InForm'].elements['gmt'])
+      || document.getElementById('in-gmt');
+    if (!gmtEl) return 0;
+    var raw = String(gmtEl.value || '').trim();
+    if (!raw) return 0;
+    var val = (typeof root.evalMathExpr === 'function') ? root.evalMathExpr(raw) : NaN;
+    if (!Number.isFinite(val) && typeof root.parseAnyAngleToDeg === 'function') {
+      var ang = root.parseAnyAngleToDeg(raw);
+      if (ang !== null && Number.isFinite(ang)) val = ang;
+    }
+    if (!Number.isFinite(val)) val = Number(raw);
+    return (Number.isFinite(val) && val >= -14 && val <= 14) ? val : NaN;
+  }
+
+  function formatGmtLabel(gmtHours) {
+    if (!Number.isFinite(gmtHours)) return "UT(!GMT)";
+    if (Math.abs(gmtHours) < 1e-9) return "UT";
+    var sign = gmtHours > 0 ? "+" : "-";
+    var totalSec = Math.round(Math.abs(gmtHours) * 3600);
+    var gh = Math.floor(totalSec / 3600);
+    var rem = totalSec % 3600;
+    var gm = Math.floor(rem / 60);
+    var gs = rem % 60;
+    var label = "GMT" + sign + String(gh).padStart(2, '0') + ":" + String(gm).padStart(2, '0');
+    return gs > 0 ? (label + ":" + String(gs).padStart(2, '0')) : label;
+  }
+
+  function formatCalendarLine(cal) {
+    var yy = (cal.year < 0 ? '-' : '') + String(Math.abs(cal.year)).padStart(4, '0');
+    var mo = String(cal.month).padStart(2, '0');
+    var dd = String(cal.day).padStart(2, '0');
+    var hh = String(cal.hour).padStart(2, '0');
+    var mi = String(cal.minute).padStart(2, '0');
+    var ss = cal.second.toFixed(3).padStart(6, '0');
+    return yy + "-" + mo + "-" + dd + " " + hh + ":" + mi + ":" + ss;
+  }
+
+  // Sun() اور Moon() کے متاثر ہونے والے تمام گلوبلز کا مکمل اسنیپ شاٹ
+  var SAVED_GLOBALS = [
+    'JDE', 'TE', 'TE2', 'TE3', 'TE4', 'TE5', 'Tau', 'Tau2', 'Tau3', 'Tau4', 'Tau5',
+    'delta_psi', 'x',
+    'Lsun_true', 'Lsun_prime', 'R', 'lambda', 'RAsun', 'SHAsun', 'DECsun', 'Dsun',
+    'GHAsun', 'SDsun', 'HPsun', 'EOT',
+    'Lmoon_mean', 'D', 'Msun_mean', 'Mmoon_mean', 'F', 'A1', 'A2', 'A3', 'fE', 'fE2',
+    'fD', 'fMms', 'fMmm', 'fF', 'coeffs', 'coeffc',
+    'fD2', 'fMms2', 'fMmm2', 'fF2', 'coeffs2',
+    'lambdaMm', 'betaM', 'dEM', 'lambdaMapp', 'RAmoon', 'SHAmoon', 'DECmoon', 'Dmoon',
+    'GHAmoon', 'HPmoon', 'SDmoon', 'LDist', 'k'
+  ];
+
+  var snapshot = {};
+  for (var si = 0; si < SAVED_GLOBALS.length; si++) {
+    var sk = SAVED_GLOBALS[si];
+    snapshot[sk] = {
+      existed: Object.prototype.hasOwnProperty.call(root, sk),
+      value: root[sk]
+    };
+  }
+
+  var targetJDE = NaN;
+  var finalResidualDeg = NaN;
+
+  try {
+    // lambdaMapp - lambda میں delta_psi کٹ جاتا ہے، اس لیے تلاش میں Nutation() کی ضرورت نہیں
+    root.delta_psi = 0;
+    applyJDEVars(origJDE);
+    root.Sun();
+    root.Moon();
+
+    var startTol = getAngleTolDeg(origJDE);
+    var curDiff = norm360(Number(root.lambdaMapp) - Number(root.lambda));
+
+    if (Number.isFinite(curDiff)) {
+      var isAtConjunctionNow = (curDiff <= startTol || (360 - curDiff) <= startTol);
+      var seedOffsetDays = isAtConjunctionNow
+        ? SYNODIC_MONTH
+        : ((360 - curDiff) / 12.190749117);
+
+      targetJDE = findBracketAndSolve(origJDE + seedOffsetDays);
+
+      // اگر پہلی کوشش ناکام ہو یا عین اجتماع کے لمحے کے آگے نہ ہو تو اگلے ماہ پر دوبارہ حل کریں
+      if (!Number.isFinite(targetJDE) || targetJDE <= origJDE + MIN_ADVANCE) {
+        var nextSeed = (Number.isFinite(targetJDE) ? targetJDE : origJDE) + SYNODIC_MONTH;
+        targetJDE = findBracketAndSolve(nextSeed);
+      }
+
+      // غیر معمولی رفتار پر اگر کسی وجہ سے ایک ماہ آگے چلا جائے تو پچھلا جائز اجتماع جانچیں
+      if (Number.isFinite(targetJDE) && (targetJDE - origJDE) > 28.5) {
+        var earlierJDE = findBracketAndSolve(targetJDE - SYNODIC_MONTH);
+        if (
+          Number.isFinite(earlierJDE) &&
+          earlierJDE > origJDE + MIN_ADVANCE &&
+          earlierJDE < targetJDE - 1
+        ) {
+          targetJDE = earlierJDE;
+        }
+      }
+
+      if (!Number.isFinite(targetJDE) || targetJDE <= origJDE + MIN_ADVANCE || (targetJDE - origJDE) > 32) {
+        targetJDE = NaN;
+      } else {
+        finalResidualDeg = calcDiff(targetJDE);
+      }
+    }
+  } finally {
+    for (var ri = 0; ri < SAVED_GLOBALS.length; ri++) {
+      var rk = SAVED_GLOBALS[ri];
+      if (snapshot[rk].existed) {
+        root[rk] = snapshot[rk].value;
+      } else {
+        try { delete root[rk]; } catch (e) { root[rk] = undefined; }
+      }
+    }
+  }
+
+  if (!Number.isFinite(targetJDE)) {
+    NewMoonText = "";
+    NewMoonInfo = null;
+    root.NewMoonInfo = null;
+    return NewMoonText;
+  }
+
+  // خالص سیٹنگ کا ΔT استعمال کریں (کوئی پوشیدہ اوور رائیڈ نہیں)
+  var dT = readSettingsDeltaT();
+  var jdUT = targetJDE - (dT / DAY_SEC);
+
+  // درج شدہ GMT جمع کر کے مقامی تاریخ و وقت کی تصحیح (1582 جولین/گریگورین اور BCE سمیت)
+  var gmtHours = readGmtHours();
+  var gmtOffset = Number.isFinite(gmtHours) ? gmtHours : 0;
+  var tzLabel = formatGmtLabel(gmtHours);
+
+  var jdLocal = jdUT + (gmtOffset / 24);
+  var cal = root.jdToCalendar(jdLocal);
+  var calTag = cal.isGregorian === false ? " [J]" : "";
+
+  // محض انتباہ کے لیے موازنہ: حساب میں صرف سیٹنگ کا ΔT ہی رہتا ہے
+  var deltaTWarning = "";
+  if (typeof root.getHistoricalUtcDefaults === 'function') {
+    var refInfo = root.getHistoricalUtcDefaults({ valid: true, jd: jdUT, ut: root.jdToCalendar(jdUT) });
+    if (refInfo && Number.isFinite(refInfo.deltaT) && Math.abs(dT - refInfo.deltaT) > 120) {
+      deltaTWarning = "ΔT انتباہ: درج شدہ " + dT.toFixed(1) + "s، متوقع " + refInfo.deltaT.toFixed(1) + "s";
+    }
+  }
+
+  NewMoonText = formatCalendarLine(cal) + " " + tzLabel + calTag;
+
+  NewMoonInfo = {
+    text: NewMoonText,
+    urduText: "نیا چاند: " + NewMoonText + (cal.year <= 0 ? " (" + (1 - cal.year) + " ق م)" : ""),
+    jdTT: targetJDE,
+    jdUT1: jdUT,
+    jdLocal: jdLocal,
+    cal: cal,
+    isGregorian: cal.isGregorian,
+    calendarType: cal.calendarType,
+    bceYear: cal.year <= 0 ? (1 - cal.year) : null,
+    residualDeg: finalResidualDeg,
+    deltaT: dT,
+    deltaTWarning: deltaTWarning,
+    gmtHours: gmtHours,
+    tzLabel: tzLabel
+  };
+  root.NewMoonInfo = NewMoonInfo;
+
+  return NewMoonText;
+}
+//نیومون کا اختتام
+
 //اضافی سطر ”فنکشن کال کیا گیا“
 CalcRefraction();
 
 // Data output
 function Output()
-{	
+{
+elong = Math.abs(norm_180_deg(lambdaMapp - lambda));
 
 //Aries
 AR = GHAAtrue;
@@ -1172,6 +1576,8 @@ with(document)
 	OutForm.MoonHP.value = HPmoon/3600;
 	OutForm.lambdaMapp.value = norm_360_deg(lambdaMapp);
 	OutForm.Moonillum.value = illum;
+	OutForm.elong.value = elong;
+	OutForm.NewMoon.value = NewMoonText;
 
 	
 	OutForm.Aries.value = AR;
