@@ -542,6 +542,7 @@
         { id: 'out-SunHP', name: 'SunHP', label: 'اختلاف منظر', sym: 'HP', mode: 'output', inputType: 'text', dataType: 'angle', defaultValue: '', secCol: false },
         { id: 'out-lambda', name: 'lambda', label: 'تقویم شمس', sym: 'Lambda', mode: 'output', inputType: 'text', dataType: 'angle', defaultValue: '', secCol: false },
         { id: 'out-DayOfWeek', name: 'DayOfWeek', label: 'دن', sym: 'Day', mode: 'output', inputType: 'text', dataType: 'text', defaultValue: '', secCol: true },
+        { id: 'out-LunarDist', name: 'LunarDist', label: 'بُعدِ قمر از شمس', sym: 'L.Dist', mode: 'output', inputType: 'text', dataType: 'angle', defaultValue: '', secCol: false },
         { id: 'out-UrduDayOfWeek', name: 'UrduDayOfWeek', label: 'یوم', sym: 'UrduDay', mode: 'output', inputType: 'text', dataType: 'text', defaultValue: '', secCol: true }
       ]
     },
@@ -558,7 +559,8 @@
         { id: 'out-MoonSD', name: 'MoonSD', label: 'نصف قطر', sym: 'SD', mode: 'output', inputType: 'text', dataType: 'angle', defaultValue: '', secCol: false },
         { id: 'out-MoonHP', name: 'MoonHP', label: 'اختلاف منظر', sym: 'HP', mode: 'output', inputType: 'text', dataType: 'angle', defaultValue: '', secCol: false },
         { id: 'out-lambdaMapp', name: 'lambdaMapp', label: 'تقویم قمر', sym: 'LambdaMapp', mode: 'output', inputType: 'text', dataType: 'angle', defaultValue: '', secCol: false },
-        { id: 'out-LunarDist', name: 'LunarDist', label: 'بُعدِ قمر از شمس', sym: 'L.Dist', mode: 'output', inputType: 'text', dataType: 'angle', defaultValue: '', secCol: false }
+        { id: 'out-elong', name: 'elong', label: 'فصل نیرین', sym: 'Elong_Δλ', mode: 'output', inputType: 'text', dataType: 'angle', defaultValue: '', secCol: false },
+        { id: 'out-NewMoon', name: 'NewMoon', label: 'قران نیرین', sym: 'NewMoon', mode: 'output', inputType: 'text', dataType: 'text', defaultValue: '', secCol: false }
       ]
     },
 
