@@ -541,8 +541,8 @@
         { id: 'out-SunSD', name: 'SunSD', label: 'نصف قطر', sym: 'SD', mode: 'output', inputType: 'text', dataType: 'angle', defaultValue: '', secCol: false },
         { id: 'out-SunHP', name: 'SunHP', label: 'اختلاف منظر', sym: 'HP', mode: 'output', inputType: 'text', dataType: 'angle', defaultValue: '', secCol: false },
         { id: 'out-lambda', name: 'lambda', label: 'تقویم شمس', sym: 'Lambda', mode: 'output', inputType: 'text', dataType: 'angle', defaultValue: '', secCol: false },
-        { id: 'out-DayOfWeek', name: 'DayOfWeek', label: 'دن', sym: 'Day', mode: 'output', inputType: 'text', dataType: 'text', defaultValue: '', secCol: true },
         { id: 'out-LunarDist', name: 'LunarDist', label: 'بُعدِ قمر از شمس', sym: 'L.Dist', mode: 'output', inputType: 'text', dataType: 'angle', defaultValue: '', secCol: false },
+        { id: 'out-DayOfWeek', name: 'DayOfWeek', label: 'دن', sym: 'Day', mode: 'output', inputType: 'text', dataType: 'text', defaultValue: '', secCol: true },
         { id: 'out-UrduDayOfWeek', name: 'UrduDayOfWeek', label: 'یوم', sym: 'UrduDay', mode: 'output', inputType: 'text', dataType: 'text', defaultValue: '', secCol: true }
       ]
     },
