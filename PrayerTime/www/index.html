@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <title>تحقیقی اوقاتِ نماز و فلکیاتی المینک</title>
+
+  <!-- الگ ریسپانسیو اسٹائل شیٹ -->
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+  <!-- ================= 1. ٹاپ بار اور اسکرول ایبل پیلی ٹیب پٹی ================= -->
+  <div class="sticky-header-stack">
+    <header class="top-bar">
+      <div class="top-bar-inner">
+
+        <!-- مینو آئیکون -->
+        <button type="button" class="top-icon-btn" id="menuToggleBtn" onclick="openDrawer()" aria-label="مینو" title="مینو">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+
+        <!-- بایاں بٹن (مینول/پیلا) — درمیان میں تاریخ و وقت — دایاں بٹن (آٹو/ہرا) -->
+        <div class="datetime-readout" dir="ltr" role="radiogroup" aria-label="حساب کا موڈ">
+          <button
+            type="button"
+            id="btnModeManual"
+            class="mode-radio-btn mode-btn-manual"
+            data-mode="manual"
+            data-active="false"
+            role="radio"
+            aria-checked="false"
+            aria-label="مینول موڈ (پیلا)"
+            title="مینول موڈ (پیلا) — کلک کریں"
+            onclick="setAppMode('manual', true)"
+          ></button>
+
+          <div class="datetime-stack">
+            <span id="displayDate" class="readout-date" onclick="openModal('dateModal')" role="button" tabindex="0" title="تاریخ تبدیل کریں" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openModal('dateModal');}">2026-12-22</span>
+            <span id="displayTime" class="readout-time" onclick="openModal('timeModal')" role="button" tabindex="0" title="وقت تبدیل کریں" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openModal('timeModal');}">00:00:00.000</span>
+          </div>
+
+          <button
+            type="button"
+            id="btnModeAuto"
+            class="mode-radio-btn mode-btn-auto"
+            data-mode="auto"
+            data-active="true"
+            role="radio"
+            aria-checked="true"
+            aria-label="آٹو موڈ (ہرا)"
+            title="آٹو موڈ (ہرا) — کلک کریں"
+            onclick="setAppMode('auto', true)"
+          ></button>
+        </div>
+
+        <!-- اینگل / ٹائم / ڈیسیمل فارمیٹ آئیکون -->
+        <div class="top-left-wrap" id="formatMenuWrap">
+          <button type="button" class="top-icon-btn" id="formatToggleBtn" onclick="toggleFormatPopover()" aria-label="اینگل، ٹائم اور ڈیسیمل فارمیٹ" title="ڈگری / ٹائم / اعشاریہ اور علامتیں">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 19H5L16 5"></path>
+              <path d="M11.5 19a6.5 6.5 0 0 0-2.1-4.8"></path>
+              <circle cx="19" cy="6" r="2"></circle>
+            </svg>
+            <span class="format-mini-badge" id="formatMiniBadge">°</span>
+          </button>
+
+          <div class="format-popover" id="formatPopover" role="dialog" aria-label="اینگل، ٹائم اور ڈیسیمل انداز">
+            <div class="popover-card-strip">
+              <span></span>
+              <span class="strip-preview-text" id="formatPreview">23°26′21.401″</span>
+              <button type="button" class="strip-save-btn" onclick="saveAngleSettings()" title="علامتیں محفوظ کریں" aria-label="محفوظ کریں">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                  <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                  <polyline points="7 3 7 8 15 8"></polyline>
+                </svg>
+              </button>
+            </div>
+            <div class="popover-body">
+              <div class="seg-toggle">
+                <button type="button" class="seg-btn active" id="btnModeDms" onclick="setAngleMode('dms')">ڈگری (DMS)</button>
+                <button type="button" class="seg-btn" id="btnModeTime" onclick="setAngleMode('time')">ٹائم (HMS)</button>
+                <button type="button" class="seg-btn" id="btnModeDec" onclick="setAngleMode('decimal')">اعشاریہ (Dec)</button>
+              </div>
+              <div class="symbols-grid" id="dmsSymbolsSection">
+                <input id="sym-deg" value="°" maxlength="3" placeholder="°" aria-label="پہلی علامت" oninput="onCustomSymbolInput()">
+                <input id="sym-min" value="′" maxlength="3" placeholder="′" aria-label="دوسری علامت" oninput="onCustomSymbolInput()">
+                <input id="sym-sec" value="″" maxlength="3" placeholder="″" aria-label="تیسری علامت" oninput="onCustomSymbolInput()">
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- پیلی پٹی پر اسکرول ایبل ٹیبز -->
+    <div class="yellow-sub-bar" role="region" aria-label="صفحات کے ٹیبز">
+      <div class="tabs-scroll-shell">
+        <button type="button" class="tab-scroll-arrow" id="tabScrollRight" onclick="scrollTabsBy(210)" aria-label="دائیں اسکرول کریں" title="دائیں">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+
+        <div class="tabs-scroll-track" id="tabsScrollTrack" role="tablist" aria-label="تمام صفحات">
+          <button type="button" role="tab" id="tab-prayers" class="cel-tab-btn active" aria-selected="true" aria-controls="page-prayers"
+                  data-page="prayers" data-title="اوقاتِ نماز" data-color="#b91c1c" data-color-dark="#fca5a5"
+                  style="--tab-color:#b91c1c;--tab-color-dark:#fca5a5;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2 2 5 4.5 5 8v9H7v-9c0-3.5 3-6 5-8z"></path><path d="M3 20h18"></path><path d="M10 20v-4a2 2 0 1 1 4 0v4"></path></svg>
+            <span>نماز</span>
+          </button>
+
+          <button type="button" role="tab" id="tab-crescent" class="cel-tab-btn" aria-selected="false" aria-controls="page-crescent"
+                  data-page="crescent" data-title="اوقاتِ قمر و رویتِ ہلال" data-color="#0f766e" data-color-dark="#5eead4"
+                  style="--tab-color:#0f766e;--tab-color-dark:#5eead4;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path><path d="M19 3v4M21 5h-4"></path></svg>
+            <span>ہلال</span>
+          </button>
+
+          <button type="button" role="tab" id="tab-qibla" class="cel-tab-btn" aria-selected="false" aria-controls="page-qibla"
+                  data-page="qibla" data-title="سمتِ قبلہ و دیگر مقامات" data-color="#1d4ed8" data-color-dark="#93c5fd"
+                  style="--tab-color:#1d4ed8;--tab-color-dark:#93c5fd;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
+            <span>قبلہ</span>
+          </button>
+
+          <button type="button" role="tab" id="tab-sun" class="cel-tab-btn" aria-selected="false" aria-controls="page-sun"
+                  data-page="sun" data-title="سورج (شمس)" data-color="#d97706" data-color-dark="#fcd34d"
+                  style="--tab-color:#d97706;--tab-color-dark:#fcd34d;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path></svg>
+            <span>سورج</span>
+          </button>
+
+          <button type="button" role="tab" id="tab-moon" class="cel-tab-btn" aria-selected="false" aria-controls="page-moon"
+                  data-page="moon" data-title="چاند (قمر)" data-color="#4f46e5" data-color-dark="#a5b4fc"
+                  style="--tab-color:#4f46e5;--tab-color-dark:#a5b4fc;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            <span>چاند</span>
+          </button>
+
+          <button type="button" role="tab" id="tab-aries" class="cel-tab-btn" aria-selected="false" aria-controls="page-aries"
+                  data-page="aries" data-title="اولِ حمل و مطلوبہ ستارہ" data-color="#059669" data-color-dark="#6ee7b7"
+                  style="--tab-color:#059669;--tab-color-dark:#6ee7b7;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V9a4 4 0 0 0-8 0"></path><path d="M12 9a4 4 0 0 1 8 0"></path></svg>
+            <span>حمل و ستارہ</span>
+          </button>
+
+          <button type="button" role="tab" id="tab-polaris" class="cel-tab-btn" aria-selected="false" aria-controls="page-polaris"
+                  data-page="polaris" data-title="قطبی تارا (Polaris)" data-color="#0284c7" data-color-dark="#7dd3fc"
+                  style="--tab-color:#0284c7;--tab-color-dark:#7dd3fc;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><polygon points="12 2 14.5 9.5 22 12 14.5 14.5 12 22 9.5 14.5 2 12 9.5 9.5 12 2"></polygon></svg>
+            <span>قطبی</span>
+          </button>
+
+          <button type="button" role="tab" id="tab-misc" class="cel-tab-btn" aria-selected="false" aria-controls="page-misc"
+                  data-page="misc" data-title="متفرق فلکیاتی اقدار" data-color="#7c3aed" data-color-dark="#c4b5fd"
+                  style="--tab-color:#7c3aed;--tab-color-dark:#c4b5fd;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>
+            <span>متفرق</span>
+          </button>
+
+          <button type="button" role="tab" id="tab-eot" class="cel-tab-btn" aria-selected="false" aria-controls="page-eot"
+                  data-page="eot" data-title="تفصیلی تعدیلِ ایام (EOT)" data-color="#c2410c" data-color-dark="#fdba74"
+                  style="--tab-color:#c2410c;--tab-color-dark:#fdba74;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="14" y2="17"></line></svg>
+            <span>تعدیل لاگ</span>
+          </button>
+
+          <button type="button" role="tab" id="tab-report" class="cel-tab-btn" aria-selected="false" aria-controls="page-report"
+                  data-page="report" data-title="تفصیلی رپورٹ" data-color="#be123c" data-color-dark="#fda4af"
+                  style="--tab-color:#be123c;--tab-color-dark:#fda4af;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+            <span>رپورٹ</span>
+          </button>
+
+          <button type="button" role="tab" id="tab-annual" class="cel-tab-btn" aria-selected="false" aria-controls="page-annual"
+                  data-page="annual" data-title="سالانہ نیا چاند، پورا چاند و حضیض/اوج" data-color="#0d9488" data-color-dark="#5eead4"
+                  style="--tab-color:#0d9488;--tab-color-dark:#5eead4;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            <span>سالانہ</span>
+          </button>
+
+          <button type="button" role="tab" id="tab-info" class="cel-tab-btn" aria-selected="false" aria-controls="page-info"
+                  data-page="info" data-title="حوالہ و درستگی کی تفصیل" data-color="#475569" data-color-dark="#cbd5e1"
+                  style="--tab-color:#475569;--tab-color-dark:#cbd5e1;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+            <span>معلومات</span>
+          </button>
+        </div>
+
+        <button type="button" class="tab-scroll-arrow" id="tabScrollLeft" onclick="scrollTabsBy(-210)" aria-label="بائیں اسکرول کریں" title="بائیں">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= سلائیڈ مینو ڈراور ================= -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
+  <aside class="nav-drawer" id="navDrawer" aria-label="مینو">
+    <div class="drawer-header">
+      <div class="drawer-title-wrap">
+        <span class="drawer-title-dot" aria-hidden="true"></span>
+        <h2>تحقیقی المینک</h2>
+      </div>
+      <button type="button" class="drawer-close-btn" onclick="closeDrawer()" aria-label="بند کریں">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="drawer-body" id="drawerContent">
+      <div class="drawer-section-label">فوری کنٹرول</div>
+      <button type="button" class="drawer-item" onclick="setNowDateTime(); closeDrawer();" style="--item-accent:#059669;--item-tint:rgba(5,150,105,0.12);--item-border:rgba(5,150,105,0.34);">
+        <span class="drawer-item-main">
+          <span class="drawer-icon-badge" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 15"></polyline></svg>
+          </span>
+          <span>آج و ابھی (آٹو / ہرا)</span>
+        </span>
+        <svg class="drawer-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+
+      <div class="drawer-section-label">تمام صفحات</div>
+      <button type="button" class="drawer-item active" data-drawer-page="prayers" onclick="switchAppPage('prayers'); closeDrawer();" style="--item-accent:#b91c1c;--item-tint:rgba(185,28,28,0.08);--item-border:rgba(185,28,28,0.34);">
+        <span class="drawer-item-main"><span class="drawer-icon-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3c2 2 5 4.5 5 8v9H7v-9c0-3.5 3-6 5-8z"></path><path d="M3 20h18"></path></svg></span><span>اوقاتِ نماز</span></span>
+        <svg class="drawer-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <button type="button" class="drawer-item" data-drawer-page="crescent" onclick="switchAppPage('crescent'); closeDrawer();" style="--item-accent:#0f766e;--item-tint:rgba(15,118,110,0.08);--item-border:rgba(15,118,110,0.34);">
+        <span class="drawer-item-main"><span class="drawer-icon-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></svg></span><span>اوقاتِ قمر و رویتِ ہلال</span></span>
+        <svg class="drawer-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <button type="button" class="drawer-item" data-drawer-page="qibla" onclick="switchAppPage('qibla'); closeDrawer();" style="--item-accent:#1d4ed8;--item-tint:rgba(29,78,216,0.08);--item-border:rgba(29,78,216,0.34);">
+        <span class="drawer-item-main"><span class="drawer-icon-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg></span><span>سمتِ قبلہ و دیگر مقامات</span></span>
+        <svg class="drawer-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <button type="button" class="drawer-item" data-drawer-page="sun" onclick="switchAppPage('sun'); closeDrawer();" style="--item-accent:#d97706;--item-tint:rgba(217,119,6,0.08);--item-border:rgba(217,119,6,0.34);">
+        <span class="drawer-item-main"><span class="drawer-icon-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2"></path></svg></span><span>سورج (شمس)</span></span>
+        <svg class="drawer-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <button type="button" class="drawer-item" data-drawer-page="moon" onclick="switchAppPage('moon'); closeDrawer();" style="--item-accent:#4f46e5;--item-tint:rgba(79,70,229,0.08);--item-border:rgba(79,70,229,0.34);">
+        <span class="drawer-item-main"><span class="drawer-icon-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></span><span>چاند (قمر)</span></span>
+        <svg class="drawer-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <button type="button" class="drawer-item" data-drawer-page="aries" onclick="switchAppPage('aries'); closeDrawer();" style="--item-accent:#059669;--item-tint:rgba(5,150,105,0.08);--item-border:rgba(5,150,105,0.34);">
+        <span class="drawer-item-main"><span class="drawer-icon-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20V9a4 4 0 0 0-8 0"></path><path d="M12 9a4 4 0 0 1 8 0"></path></svg></span><span>اولِ حمل و مطلوبہ ستارہ</span></span>
+        <svg class="drawer-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <button type="button" class="drawer-item" data-drawer-page="polaris" onclick="switchAppPage('polaris'); closeDrawer();" style="--item-accent:#0284c7;--item-tint:rgba(2,132,199,0.08);--item-border:rgba(2,132,199,0.34);">
+        <span class="drawer-item-main"><span class="drawer-icon-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="12 2 14.5 9.5 22 12 14.5 14.5 12 22 9.5 14.5 2 12 9.5 9.5 12 2"></polygon></svg></span><span>قطبی تارا (Polaris)</span></span>
+        <svg class="drawer-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <button type="button" class="drawer-item" data-drawer-page="misc" onclick="switchAppPage('misc'); closeDrawer();" style="--item-accent:#7c3aed;--item-tint:rgba(124,58,237,0.08);--item-border:rgba(124,58,237,0.34);">
+        <span class="drawer-item-main"><span class="drawer-icon-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg></span><span>متفرق فلکیاتی اقدار</span></span>
+        <svg class="drawer-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <button type="button" class="drawer-item" data-drawer-page="eot" onclick="switchAppPage('eot'); closeDrawer();" style="--item-accent:#c2410c;--item-tint:rgba(194,65,12,0.08);--item-border:rgba(194,65,12,0.34);">
+        <span class="drawer-item-main"><span class="drawer-icon-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></span><span>تفصیلی تعدیلِ ایام (EOT)</span></span>
+        <svg class="drawer-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <button type="button" class="drawer-item" data-drawer-page="report" onclick="switchAppPage('report'); closeDrawer();" style="--item-accent:#be123c;--item-tint:rgba(190,18,60,0.08);--item-border:rgba(190,18,60,0.34);">
+        <span class="drawer-item-main"><span class="drawer-icon-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg></span><span>تفصیلی رپورٹ</span></span>
+        <svg class="drawer-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <button type="button" class="drawer-item" data-drawer-page="annual" onclick="switchAppPage('annual'); closeDrawer();" style="--item-accent:#0d9488;--item-tint:rgba(13,148,136,0.08);--item-border:rgba(13,148,136,0.34);">
+        <span class="drawer-item-main"><span class="drawer-icon-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="3" y1="10" x2="21" y2="10"></line></svg></span><span>سالانہ نیا/پورا چاند و اوج/حضیض</span></span>
+        <svg class="drawer-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <button type="button" class="drawer-item" data-drawer-page="info" onclick="switchAppPage('info'); closeDrawer();" style="--item-accent:#475569;--item-tint:rgba(71,85,105,0.08);--item-border:rgba(71,85,105,0.34);">
+        <span class="drawer-item-main"><span class="drawer-icon-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></span><span>حوالہ و درستگی کی تفصیل</span></span>
+        <svg class="drawer-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <button type="button" class="drawer-item" data-drawer-page="settings" onclick="switchAppPage('settings'); closeDrawer();" style="--item-accent:#2563eb;--item-tint:rgba(37,99,235,0.1);--item-border:rgba(37,99,235,0.35);">
+        <span class="drawer-item-main"><span class="drawer-icon-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></span><span>سیٹنگ</span></span>
+        <svg class="drawer-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ================= 2. مرکزی فکسڈ کارڈ اور خالی صفحات ================= -->
+  <main class="app-content" id="mainContent">
+    <form name="InForm" id="InForm">
+      <!-- موڈ کی حالت بیرونی اسکرپٹس کے لیے: 1 = آٹو موڈ (دایاں / ہرا)، 2 = مینول موڈ (بایاں / پیلا) -->
+      <input type="hidden" id="in-am1" name="am1" value="1">
+    </form>
+
+    <form name="OutForm" id="OutForm" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+      <section class="main-fixed-card" aria-label="مرکزی کارڈ">
+        <div class="fixed-card-header" id="fixedCardHeader">
+          <div class="card-page-badge" id="cardPageBadge" style="color:#b91c1c;">
+            <span id="cardPageIcon" aria-hidden="true"></span>
+            <span id="cardPageTitle">اوقاتِ نماز</span>
+          </div>
+
+          <div class="card-header-left">
+            <div class="card-header-toast" id="cardHeaderToast" role="status" aria-live="polite"></div>
+
+            <!-- یہ ایکشن بٹن صرف سیٹنگ ٹیب پر ظاہر ہوں گے -->
+            <div class="card-header-actions" id="settingsHeaderActions">
+              <label class="zij-elev-check-wrap" title="چیکڈ: فٹ (ft) | ان چیک: میٹر (m)">
+                <input type="checkbox" id="elev-ft-checkbox" class="zij-elev-checkbox" checked onchange="onElevUnitToggle(this.checked)">
+                <span id="elevUnitLabel">ft</span>
+              </label>
+              <button type="button" class="hdr-svg-btn btn-save-svg" onclick="dispatchAppEvent('almanac:savesettings'); showCardToast('سیٹنگ محفوظ ہو گئی');" title="محفوظ کریں" aria-label="محفوظ کریں">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+              </button>
+              <button type="button" class="hdr-svg-btn btn-theme-svg" id="settingsThemeBtn" onclick="toggleTheme()" title="ڈارک موڈ" aria-label="ڈارک یا لائٹ موڈ">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+              </button>
+              <button type="button" class="hdr-svg-btn btn-reset-svg" onclick="openModal('factoryResetModal')" title="فیکٹری ری سیٹ" aria-label="فیکٹری ری سیٹ">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ہر ٹیب کا الگ خالی صفحہ (متعلقہ JS فائل اس میں فیلڈز/مواد داخل کرے گی) -->
+        <div class="fixed-card-body" id="fixedCardBody">
+          <section class="celestial-page active" id="page-prayers" role="tabpanel" aria-labelledby="tab-prayers">
+            <div class="page-skeleton-slot" data-placeholder="true">
+              <strong>صفحہ: اوقاتِ نماز</strong>
+              <span>اس صفحے کی فیلڈز اور حسابات الگ فائل سے لوڈ ہوں گے:</span>
+              <code>js/pages/prayers.js</code>
+            </div>
+          </section>
+
+          <section class="celestial-page" id="page-crescent" role="tabpanel" aria-labelledby="tab-crescent">
+            <div class="page-skeleton-slot" data-placeholder="true">
+              <strong>صفحہ: اوقاتِ قمر و رویتِ ہلال</strong>
+              <span>اس صفحے کی فیلڈز الگ فائل سے لوڈ ہوں گی:</span>
+              <code>js/pages/crescent.js</code>
+            </div>
+          </section>
+
+          <section class="celestial-page" id="page-qibla" role="tabpanel" aria-labelledby="tab-qibla">
+            <div class="page-skeleton-slot" data-placeholder="true">
+              <strong>صفحہ: سمتِ قبلہ و دیگر مقامات</strong>
+              <span>مقام کارڈ اور مکمل جدول الگ فائل سے لوڈ ہوں گے:</span>
+              <code>js/pages/qibla.js</code>
+            </div>
+          </section>
+
+          <section class="celestial-page" id="page-sun" role="tabpanel" aria-labelledby="tab-sun">
+            <div class="page-skeleton-slot" data-placeholder="true">
+              <strong>صفحہ: سورج (شمس)</strong>
+              <span>اس صفحے کی فیلڈز الگ فائل سے لوڈ ہوں گی:</span>
+              <code>js/pages/sun.js</code>
+            </div>
+          </section>
+
+          <section class="celestial-page" id="page-moon" role="tabpanel" aria-labelledby="tab-moon">
+            <div class="page-skeleton-slot" data-placeholder="true">
+              <strong>صفحہ: چاند (قمر)</strong>
+              <span>اس صفحے کی فیلڈز الگ فائل سے لوڈ ہوں گی:</span>
+              <code>js/pages/moon.js</code>
+            </div>
+          </section>
+
+          <section class="celestial-page" id="page-aries" role="tabpanel" aria-labelledby="tab-aries">
+            <div class="page-skeleton-slot" data-placeholder="true">
+              <strong>صفحہ: اولِ حمل و مطلوبہ ستارہ</strong>
+              <span>اس صفحے کی فیلڈز الگ فائل سے لوڈ ہوں گی:</span>
+              <code>js/pages/aries.js</code>
+            </div>
+          </section>
+
+          <section class="celestial-page" id="page-polaris" role="tabpanel" aria-labelledby="tab-polaris">
+            <div class="page-skeleton-slot" data-placeholder="true">
+              <strong>صفحہ: قطبی تارا (Polaris)</strong>
+              <span>اس صفحے کی فیلڈز الگ فائل سے لوڈ ہوں گی:</span>
+              <code>js/pages/polaris.js</code>
+            </div>
+          </section>
+
+          <section class="celestial-page" id="page-misc" role="tabpanel" aria-labelledby="tab-misc">
+            <div class="page-skeleton-slot" data-placeholder="true">
+              <strong>صفحہ: متفرق فلکیاتی اقدار</strong>
+              <span>اس صفحے کی فیلڈز الگ فائل سے لوڈ ہوں گی:</span>
+              <code>js/pages/misc.js</code>
+            </div>
+          </section>
+
+          <section class="celestial-page" id="page-eot" role="tabpanel" aria-labelledby="tab-eot">
+            <div class="page-skeleton-slot" data-placeholder="true">
+              <strong>صفحہ: تفصیلی تعدیلِ ایام (EOT)</strong>
+              <span>اس صفحے کا لاگ الگ فائل سے لوڈ ہوگا:</span>
+              <code>js/pages/eot-log.js</code>
+            </div>
+          </section>
+
+          <section class="celestial-page" id="page-report" role="tabpanel" aria-labelledby="tab-report">
+            <div class="page-skeleton-slot" data-placeholder="true">
+              <strong>صفحہ: تفصیلی رپورٹ</strong>
+              <span>اس صفحے کی رپورٹ الگ فائل سے لوڈ ہوگی:</span>
+              <code>js/pages/report.js</code>
+            </div>
+          </section>
+
+          <section class="celestial-page" id="page-annual" role="tabpanel" aria-labelledby="tab-annual">
+            <div class="page-skeleton-slot" data-placeholder="true">
+              <strong>صفحہ: سالانہ نیا/پورا چاند و حضیض/اوج</strong>
+              <span>سالانہ جدول الگ فائل سے لوڈ ہوگا:</span>
+              <code>js/pages/annual.js</code>
+            </div>
+          </section>
+
+          <section class="celestial-page" id="page-info" role="tabpanel" aria-labelledby="tab-info">
+            <div class="page-skeleton-slot" data-placeholder="true">
+              <strong>صفحہ: حوالہ و درستگی کی تفصیل</strong>
+              <span>یہ صفحہ الگ فائل سے لوڈ ہوگا:</span>
+              <code>js/pages/info.js</code>
+            </div>
+          </section>
+
+          <section class="celestial-page" id="page-settings" role="tabpanel" aria-label="صفحہ سیٹنگ">
+            <div class="page-skeleton-slot" data-placeholder="true">
+              <strong>صفحہ: سیٹنگ</strong>
+              <span>مقام، موسمی عوامل اور ΔT سیٹنگز کی فیلڈز الگ فائل سے لوڈ ہوں گی:</span>
+              <code>js/pages/settings.js</code>
+            </div>
+          </section>
+        </div>
+      </section>
+    </form>
+  </main>
+
+  <!-- فلوٹنگ پیلی ٹوسٹ اطلاع -->
+  <div class="floating-yellow-toast" id="toast" role="status" aria-live="polite">
+    <span id="toastText"></span>
+  </div>
+
+  <!-- ================= 3. نچلی نیویگیشن بار ================= -->
+  <nav class="bottom-nav" aria-label="نیویگیشن بار">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-btn" id="nav-date" onclick="openModal('dateModal')" aria-label="تاریخ" title="تاریخ">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2.5"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+          <circle cx="8" cy="14.5" r="1" fill="currentColor"></circle>
+          <circle cx="12" cy="14.5" r="1" fill="currentColor"></circle>
+          <circle cx="16" cy="14.5" r="1" fill="currentColor"></circle>
+        </svg>
+      </button>
+
+      <button type="button" class="nav-btn" id="nav-time" onclick="openModal('timeModal')" aria-label="وقت" title="وقت">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"></circle>
+          <polyline points="12 7 12 12 15.5 14"></polyline>
+        </svg>
+      </button>
+
+      <button type="button" class="nav-solve-btn" id="nav-solve" onclick="onSolveAction()" aria-label="حل" title="حل کریں">
+        <span class="solve-fab-circle">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="2" width="16" height="20" rx="2.5"></rect>
+            <line x1="8" y1="6.5" x2="16" y2="6.5"></line>
+            <line x1="8" y1="11.5" x2="8" y2="11.51"></line>
+            <line x1="12" y1="11.5" x2="12" y2="11.51"></line>
+            <line x1="16" y1="11.5" x2="16" y2="11.51"></line>
+            <line x1="8" y1="16" x2="8" y2="16.01"></line>
+            <line x1="12" y1="16" x2="12" y2="16.01"></line>
+            <line x1="16" y1="16" x2="16" y2="16.01"></line>
+          </svg>
+        </span>
+      </button>
+
+      <button type="button" class="nav-btn" id="nav-clear" oncontextmenu="return false;" aria-label="صاف" title="موجودہ صفحہ صاف (لانگ پریس: تمام صفحات صاف سوائے سیٹنگ)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 6h18"></path>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path>
+          <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+        </svg>
+      </button>
+
+      <button type="button" class="nav-btn" id="nav-settings" onclick="switchAppPage('settings')" aria-label="سیٹنگ" title="سیٹنگ">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ================= پاپ اپ ڈائیلاگز ================= -->
+  <div class="modal-backdrop" id="dateModal" onclick="backdropClose(event, 'dateModal')">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="dateTitle">
+      <div class="modal-header">
+        <h2 class="modal-title" id="dateTitle">تاریخ</h2>
+        <button type="button" class="modal-close" onclick="saveDateModal()" aria-label="بند کریں">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="triple-grid">
+          <div class="m-field">
+            <label for="in-year">سال</label>
+            <input id="in-year" form="InForm" name="year" inputmode="text" placeholder="2026" oninput="syncTopReadout()" onkeydown="if(event.key==='Enter'){event.preventDefault();saveDateModal();}">
+          </div>
+          <div class="m-field">
+            <label for="in-month">ماہ</label>
+            <input id="in-month" form="InForm" name="month" inputmode="text" placeholder="12" oninput="syncTopReadout()" onkeydown="if(event.key==='Enter'){event.preventDefault();saveDateModal();}">
+          </div>
+          <div class="m-field">
+            <label for="in-day">تاریخ</label>
+            <input id="in-day" form="InForm" name="day" inputmode="text" placeholder="22" oninput="syncTopReadout()" onkeydown="if(event.key==='Enter'){event.preventDefault();saveDateModal();}">
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-modal btn-secondary" onclick="fillTodayOnly()">آج</button>
+          <button type="button" class="btn-modal btn-primary" onclick="saveDateModal()">محفوظ کریں</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="timeModal" onclick="backdropClose(event, 'timeModal')">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="timeTitle">
+      <div class="modal-header">
+        <h2 class="modal-title" id="timeTitle">وقت (معیاری وقت ST)</h2>
+        <button type="button" class="modal-close" onclick="saveTimeModal()" aria-label="بند کریں">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="time-triple-grid">
+          <div class="m-field">
+            <label for="in-hour">گھنٹہ</label>
+            <input id="in-hour" form="InForm" name="hour" inputmode="text" placeholder="00" oninput="syncTopReadout()" onkeydown="if(event.key==='Enter'){event.preventDefault();saveTimeModal();}">
+          </div>
+          <div class="m-field">
+            <label for="in-minute">منٹ</label>
+            <input id="in-minute" form="InForm" name="minute" inputmode="text" placeholder="00" oninput="syncTopReadout()" onkeydown="if(event.key==='Enter'){event.preventDefault();saveTimeModal();}">
+          </div>
+          <div class="m-field">
+            <label for="in-second">سیکنڈ</label>
+            <input id="in-second" form="InForm" name="second" inputmode="text" placeholder="00.000" oninput="syncTopReadout()" onkeydown="if(event.key==='Enter'){event.preventDefault();saveTimeModal();}">
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-modal btn-secondary" onclick="fillNowTimeOnly()">ابھی</button>
+          <button type="button" class="btn-modal btn-primary" onclick="saveTimeModal()">محفوظ کریں</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="unsavedSettingsModal" onclick="backdropClose(event, 'unsavedSettingsModal')">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="unsavedTitle">
+      <div class="modal-header">
+        <h2 class="modal-title" id="unsavedTitle">غیر محفوظ تبدیلیاں</h2>
+        <button type="button" class="modal-close" onclick="cancelUnsavedModal()" aria-label="بند کریں">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-msg">سیٹنگ کے خانوں میں نئی تبدیلیاں محفوظ نہیں کی گئیں۔ آگے بڑھنے سے پہلے کیا آپ انہیں محفوظ کرنا چاہتے ہیں یا رد کرنا چاہتے ہیں؟</p>
+        <div class="modal-actions two-eq">
+          <button type="button" class="btn-modal btn-primary" onclick="confirmSaveAndLeaveSettings()">محفوظ کریں</button>
+          <button type="button" class="btn-modal btn-danger" onclick="confirmDiscardAndLeaveSettings()">رد کریں</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="factoryResetModal" onclick="backdropClose(event, 'factoryResetModal')">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="factoryResetTitle">
+      <div class="modal-header">
+        <h2 class="modal-title" id="factoryResetTitle">فیکٹری ری سیٹ</h2>
+        <button type="button" class="modal-close" onclick="closeModal('factoryResetModal')" aria-label="منسوخ کریں">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-msg">کیا آپ واقعی تمام محفوظ سیٹنگز، طول و عرض، علامتیں اور تھیم حذف کر کے ابتدائی حالت بحال کرنا چاہتے ہیں؟</p>
+        <div class="modal-actions two-eq">
+          <button type="button" class="btn-modal btn-secondary" onclick="closeModal('factoryResetModal')">منسوخ</button>
+          <button type="button" class="btn-modal btn-danger" onclick="confirmFactoryReset()">ری سیٹ کریں</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ہلکا انٹرفیس کنٹرولر (بغیر فلکیاتی حساب کے) ================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY_THEME  = 'tahqiqi_almanac_theme_v1';
+      const STORAGE_KEY_FORMAT = 'tahqiqi_almanac_format_v1';
+
+      const DEFAULT_FORMAT = {
+        mode: 'dms',
+        degSym: '°',
+        minSym: '′',
+        secSym: '″',
+        timeHourSym: ':',
+        timeMinSym: ':',
+        timeSecSym: ''
+      };
+
+      const MOON_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
+      const SUN_SVG  = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path></svg>';
+      const SETTINGS_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>';
+
+      let currentPage = 'prayers';
+      let lastNonSettingsPage = 'prayers';
+      let currentMode = 'auto'; // 'auto' (1 = دایاں ہرا) | 'manual' (2 = بایاں پیلا)
+      let angleFormatConfig = Object.assign({}, DEFAULT_FORMAT);
+      let toastTimer = null;
+      let cardToastTimer = null;
+      let tabsDragged = false;
+      let pendingSettingsNav = null;
+      let suppressPopState = false;
+
+      window.angleFormatConfig = angleFormatConfig;
+
+      function dispatchAppEvent(name, detail) {
+        window.dispatchEvent(new CustomEvent(name, { detail: detail || {} }));
+      }
+      window.dispatchAppEvent = dispatchAppEvent;
+
+      function pad2(n) { return n < 10 ? '0' + n : String(n); }
+
+      function isSettingsDirtyNow() {
+        const st = window.AlmanacPages && window.AlmanacPages.settings;
+        return Boolean(st && typeof st.isDirty === 'function' && st.isDirty());
+      }
+
+      /* -------- فقط دو موڈز: آٹو (دایاں ہرا) اور مینول (بایاں پیلا) -------- */
+      function applyMode(mode, notify) {
+        const next = mode === 'manual' ? 'manual' : 'auto';
+        const isAuto = next === 'auto';
+        currentMode = next;
+        window.currentAppMode = next;
+
+        const btnAuto   = document.getElementById('btnModeAuto');
+        const btnManual = document.getElementById('btnModeManual');
+        const hidden    = document.getElementById('in-am1');
+
+        if (btnAuto) {
+          btnAuto.dataset.active = isAuto ? 'true' : 'false';
+          btnAuto.setAttribute('aria-checked', isAuto ? 'true' : 'false');
+        }
+        if (btnManual) {
+          btnManual.dataset.active = isAuto ? 'false' : 'true';
+          btnManual.setAttribute('aria-checked', isAuto ? 'false' : 'true');
+        }
+        if (hidden) {
+          hidden.value = isAuto ? '1' : '2';
+        }
+
+        const label = isAuto ? 'آٹو موڈ (ہرا)' : 'مینول موڈ (پیلا)';
+        dispatchAppEvent('almanac:modechange', {
+          mode: next,
+          am1: isAuto ? '1' : '2',
+          label: label
+        });
+        if (notify) showYellowToast('موڈ: ' + label);
+      }
+
+      window.setAppMode = function (mode, notify) {
+        applyMode(mode, Boolean(notify));
+      };
+
+      window.setModeByValue = function (am1Val, notify) {
+        const val = String(am1Val);
+        applyMode(val === '2' || val === '3' || val === 'manual' ? 'manual' : 'auto', Boolean(notify));
+      };
+
+      /* -------- ٹیبز اور صفحہ تبدیلی -------- */
+      function updateCardHeader(pageKey) {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const badge = document.getElementById('cardPageBadge');
+        const iconSlot = document.getElementById('cardPageIcon');
+        const titleSlot = document.getElementById('cardPageTitle');
+        const actions = document.getElementById('settingsHeaderActions');
+        if (!badge || !iconSlot || !titleSlot || !actions) return;
+
+        if (pageKey === 'settings') {
+          badge.style.color = isDark ? '#93c5fd' : '#2563eb';
+          iconSlot.innerHTML = SETTINGS_SVG;
+          titleSlot.textContent = 'سیٹنگ';
+          actions.classList.add('visible');
+          syncThemeBtnIcon();
+          return;
+        }
+
+        const tab = document.getElementById('tab-' + pageKey);
+        if (!tab) return;
+        badge.style.color = isDark ? (tab.dataset.colorDark || '#f8fafc') : (tab.dataset.color || '#0f172a');
+        const svg = tab.querySelector('svg');
+        iconSlot.innerHTML = svg ? svg.outerHTML : '';
+        titleSlot.textContent = tab.dataset.title || tab.textContent.trim();
+        actions.classList.remove('visible');
+      }
+
+      window.switchAppPage = function (pageKey, pushHistory, skipDirtyCheck) {
+        const target = document.getElementById('page-' + pageKey);
+        if (!target) pageKey = 'prayers';
+
+        if (!skipDirtyCheck && currentPage === 'settings' && pageKey !== 'settings' && isSettingsDirtyNow()) {
+          pendingSettingsNav = { pageKey: pageKey, pushHistory: pushHistory };
+          openModal('unsavedSettingsModal');
+          return;
+        }
+
+        if (currentPage !== 'settings') lastNonSettingsPage = currentPage;
+        currentPage = pageKey;
+        window.currentAppPage = pageKey;
+
+        document.querySelectorAll('.cel-tab-btn').forEach(function (btn) {
+          const active = btn.dataset.page === pageKey;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          if (active) {
+            btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          }
+        });
+
+        document.querySelectorAll('.drawer-item[data-drawer-page]').forEach(function (item) {
+          item.classList.toggle('active', item.dataset.drawerPage === pageKey);
+        });
+
+        const navSettings = document.getElementById('nav-settings');
+        if (navSettings) navSettings.classList.toggle('active', pageKey === 'settings');
+
+        document.querySelectorAll('.celestial-page').forEach(function (sec) {
+          sec.classList.toggle('active', sec.id === 'page-' + pageKey);
+        });
+
+        updateCardHeader(pageKey);
+        const body = document.getElementById('fixedCardBody');
+        if (body) body.scrollTop = 0;
+
+        if (pushHistory !== false && history.pushState) {
+          history.pushState({ page: pageKey }, '', '#' + pageKey);
+        }
+
+        setTimeout(updateTabScrollArrows, 200);
+        dispatchAppEvent('almanac:pagechange', { page: pageKey });
+      };
+
+      window.confirmSaveAndLeaveSettings = function () {
+        closeModal('unsavedSettingsModal');
+        dispatchAppEvent('almanac:savesettings');
+        showYellowToast('سیٹنگ محفوظ ہو گئی');
+        const nav = pendingSettingsNav;
+        pendingSettingsNav = null;
+        if (nav) switchAppPage(nav.pageKey, nav.pushHistory, true);
+      };
+
+      window.confirmDiscardAndLeaveSettings = function () {
+        closeModal('unsavedSettingsModal');
+        dispatchAppEvent('almanac:discardsettings');
+        showYellowToast('تبدیلیاں رد کر دی گئیں');
+        const nav = pendingSettingsNav;
+        pendingSettingsNav = null;
+        if (nav) switchAppPage(nav.pageKey, nav.pushHistory, true);
+      };
+
+      window.cancelUnsavedModal = function () {
+        pendingSettingsNav = null;
+        closeModal('unsavedSettingsModal');
+      };
+
+      /* -------- اسکرول ایبل ٹیب بار ہیلپرز -------- */
+      window.scrollTabsBy = function (delta) {
+        const track = document.getElementById('tabsScrollTrack');
+        if (track) track.scrollBy({ left: delta, behavior: 'smooth' });
+      };
+
+      function updateTabScrollArrows() {
+        const track = document.getElementById('tabsScrollTrack');
+        const btnRight = document.getElementById('tabScrollRight');
+        const btnLeft = document.getElementById('tabScrollLeft');
+        if (!track || !btnRight || !btnLeft) return;
+
+        const tabs = track.querySelectorAll('.cel-tab-btn');
+        if (!tabs.length || track.scrollWidth <= track.clientWidth + 2) {
+          btnRight.disabled = true;
+          btnLeft.disabled = true;
+          return;
+        }
+        const tRect = track.getBoundingClientRect();
+        const firstRect = tabs[0].getBoundingClientRect();
+        const lastRect = tabs[tabs.length - 1].getBoundingClientRect();
+        btnRight.disabled = firstRect.right <= tRect.right + 2;
+        btnLeft.disabled = lastRect.left >= tRect.left - 2;
+      }
+
+      function bindTabsBar() {
+        const track = document.getElementById('tabsScrollTrack');
+        if (!track) return;
+
+        track.querySelectorAll('.cel-tab-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (tabsDragged) return;
+            switchAppPage(btn.dataset.page);
+          });
+        });
+
+        track.addEventListener('wheel', function (e) {
+          if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && track.scrollWidth > track.clientWidth) {
+            e.preventDefault();
+            track.scrollBy({ left: e.deltaY > 0 ? -120 : 120, behavior: 'auto' });
+          }
+        }, { passive: false });
+
+        let isDown = false, startX = 0, startScroll = 0;
+        track.addEventListener('pointerdown', function (e) {
+          if (e.pointerType !== 'mouse') return;
+          isDown = true;
+          tabsDragged = false;
+          startX = e.clientX;
+          startScroll = track.scrollLeft;
+        });
+
+        window.addEventListener('pointermove', function (e) {
+          if (!isDown) return;
+          const dx = e.clientX - startX;
+          if (Math.abs(dx) > 6) {
+            tabsDragged = true;
+            track.classList.add('dragging');
+            track.scrollLeft = startScroll - dx;
+          }
+        });
+
+        window.addEventListener('pointerup', function () {
+          if (!isDown) return;
+          isDown = false;
+          track.classList.remove('dragging');
+          setTimeout(function () { tabsDragged = false; }, 30);
+        });
+
+        track.addEventListener('scroll', updateTabScrollArrows, { passive: true });
+        window.addEventListener('resize', updateTabScrollArrows);
+        setTimeout(updateTabScrollArrows, 60);
+      }
+
+      /* -------- ڈراور، موڈلز اور ٹوسٹ -------- */
+      window.openDrawer = function () {
+        document.getElementById('navDrawer').classList.add('open');
+        document.getElementById('drawerBackdrop').classList.add('open');
+      };
+
+      window.closeDrawer = function () {
+        document.getElementById('navDrawer').classList.remove('open');
+        document.getElementById('drawerBackdrop').classList.remove('open');
+      };
+
+      window.openModal = function (id) {
+        if ((id === 'dateModal' || id === 'timeModal') && currentMode === 'auto') {
+          applyMode('manual', false);
+        }
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add('open');
+        if (id === 'dateModal') setTimeout(function () { document.getElementById('in-year').focus(); }, 60);
+        if (id === 'timeModal') setTimeout(function () { document.getElementById('in-hour').focus(); }, 60);
+      };
+
+      window.closeModal = function (id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('open');
+      };
+
+      window.backdropClose = function (e, id) {
+        if (e.target.id !== id) return;
+        if (id === 'dateModal') saveDateModal();
+        else if (id === 'timeModal') saveTimeModal();
+        else if (id === 'unsavedSettingsModal') cancelUnsavedModal();
+        else closeModal(id);
+      };
+
+      window.showYellowToast = function (msg) {
+        const toast = document.getElementById('toast');
+        const txt = document.getElementById('toastText');
+        if (!toast || !txt) return;
+        clearTimeout(toastTimer);
+        txt.textContent = msg;
+        toast.classList.add('show');
+        toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 1900);
+      };
+
+      window.showCardToast = function (msg) {
+        const toast = document.getElementById('cardHeaderToast');
+        if (!toast) return;
+        clearTimeout(cardToastTimer);
+        toast.textContent = msg;
+        toast.classList.add('show');
+        cardToastTimer = setTimeout(function () { toast.classList.remove('show'); }, 1900);
+      };
+
+      /* -------- تاریخ و وقت ریڈ آؤٹ -------- */
+      window.syncTopReadout = function () {
+        const f = document.InForm;
+        const y = f.year.value.trim(), m = f.month.value.trim(), d = f.day.value.trim();
+        const h = f.hour.value.trim(), mi = f.minute.value.trim(), s = f.second.value.trim();
+        const dateEl = document.getElementById('displayDate');
+        const timeEl = document.getElementById('displayTime');
+
+        dateEl.textContent = (!y && !m && !d)
+          ? '----/--/--'
+          : (y || '----').padStart(4, '0') + '-' + (m ? pad2(Number(m) || 0) : '--') + '-' + (d ? pad2(Number(d) || 0) : '--');
+
+        let secStr = '00.000';
+        if (s !== '' && Number.isFinite(Number(s))) {
+          const p = Math.abs(Number(s)).toFixed(3).split('.');
+          secStr = p[0].padStart(2, '0') + '.' + p[1];
+        }
+        timeEl.textContent = (!h && !mi && !s)
+          ? '--:--:--.---'
+          : (h ? pad2(Math.trunc(Number(h) || 0)) : '00') + ':' + (mi ? pad2(Math.trunc(Number(mi) || 0)) : '00') + ':' + secStr;
+      };
+
+      window.fillTodayOnly = function () {
+        const now = new Date();
+        document.InForm.year.value = now.getFullYear();
+        document.InForm.month.value = pad2(now.getMonth() + 1);
+        document.InForm.day.value = pad2(now.getDate());
+        syncTopReadout();
+      };
+
+      window.fillNowTimeOnly = function () {
+        const now = new Date();
+        document.InForm.hour.value = pad2(now.getHours());
+        document.InForm.minute.value = pad2(now.getMinutes());
+        document.InForm.second.value = (now.getSeconds() + now.getMilliseconds() / 1000).toFixed(3).padStart(6, '0');
+        syncTopReadout();
+      };
+
+      window.setNowDateTime = function () {
+        fillTodayOnly();
+        fillNowTimeOnly();
+        applyMode('auto', false); // دایاں ہرا (Auto)
+        dispatchAppEvent('almanac:datetimechange', { source: 'now' });
+        showYellowToast('موجودہ تاریخ و وقت درج (آٹو / ہرا)');
+      };
+
+      window.saveDateModal = function () {
+        if (typeof window.resolveNormalizedDateTime === 'function') {
+          const norm = window.resolveNormalizedDateTime({ notifyOnAdjust: true, rejectOnInvalid: true });
+          if (!norm.valid) return;
+        }
+        applyMode('manual', false); // بایاں پیلا (Manual)
+        syncTopReadout();
+        closeModal('dateModal');
+        dispatchAppEvent('almanac:datetimechange', { source: 'date' });
+      };
+
+      window.saveTimeModal = function () {
+        if (typeof window.resolveNormalizedDateTime === 'function') {
+          const norm = window.resolveNormalizedDateTime({ notifyOnAdjust: true, rejectOnInvalid: true });
+          if (!norm.valid) return;
+        }
+        applyMode('manual', false); // بایاں پیلا (Manual)
+        syncTopReadout();
+        closeModal('timeModal');
+        dispatchAppEvent('almanac:datetimechange', { source: 'time' });
+      };
+
+      /* -------- اینگل / ٹائم / ڈیسیمل فارمیٹ پاپ اوور -------- */
+      window.toggleFormatPopover = function () {
+        const pop = document.getElementById('formatPopover');
+        const btn = document.getElementById('formatToggleBtn');
+        const open = !pop.classList.contains('open');
+        pop.classList.toggle('open', open);
+        btn.classList.toggle('active-btn', open);
+      };
+
+      function closeFormatPopover() {
+        document.getElementById('formatPopover').classList.remove('open');
+        document.getElementById('formatToggleBtn').classList.remove('active-btn');
+      }
+
+      document.addEventListener('click', function (e) {
+        const wrap = document.getElementById('formatMenuWrap');
+        if (wrap && !wrap.contains(e.target)) closeFormatPopover();
+      });
+
+      function updateFormatPreview() {
+        const sample = 23.439278;
+        const el = document.getElementById('formatPreview');
+        if (!el) return;
+        if (angleFormatConfig.mode === 'decimal') {
+          el.textContent = sample.toFixed(6);
+          return;
+        }
+        const isTime = angleFormatConfig.mode === 'time';
+        const val = isTime ? sample / 15 : sample;
+        const d = Math.floor(val);
+        const mDec = (val - d) * 60;
+        const m = Math.floor(mDec);
+        const s = ((mDec - m) * 60).toFixed(3).padStart(6, '0');
+        const s1 = isTime ? (angleFormatConfig.timeHourSym ?? ':') : (angleFormatConfig.degSym ?? '°');
+        const s2 = isTime ? (angleFormatConfig.timeMinSym ?? ':')  : (angleFormatConfig.minSym ?? '′');
+        const s3 = isTime ? (angleFormatConfig.timeSecSym ?? '')   : (angleFormatConfig.secSym ?? '″');
+        el.textContent = pad2(d) + s1 + pad2(m) + s2 + s + s3;
+      }
+
+      window.setAngleMode = function (mode) {
+        angleFormatConfig.mode = (mode === 'time' || mode === 'decimal') ? mode : 'dms';
+        document.getElementById('btnModeDms').classList.toggle('active', angleFormatConfig.mode === 'dms');
+        document.getElementById('btnModeTime').classList.toggle('active', angleFormatConfig.mode === 'time');
+        document.getElementById('btnModeDec').classList.toggle('active', angleFormatConfig.mode === 'decimal');
+        document.getElementById('dmsSymbolsSection').style.display = angleFormatConfig.mode === 'decimal' ? 'none' : 'grid';
+
+        if (angleFormatConfig.mode === 'time') {
+          document.getElementById('sym-deg').value = angleFormatConfig.timeHourSym ?? ':';
+          document.getElementById('sym-min').value = angleFormatConfig.timeMinSym ?? ':';
+          document.getElementById('sym-sec').value = angleFormatConfig.timeSecSym ?? '';
+          document.getElementById('formatMiniBadge').textContent = angleFormatConfig.timeHourSym || ':';
+        } else if (angleFormatConfig.mode === 'dms') {
+          document.getElementById('sym-deg').value = angleFormatConfig.degSym ?? '°';
+          document.getElementById('sym-min').value = angleFormatConfig.minSym ?? '′';
+          document.getElementById('sym-sec').value = angleFormatConfig.secSym ?? '″';
+          document.getElementById('formatMiniBadge').textContent = angleFormatConfig.degSym || '°';
+        } else {
+          document.getElementById('formatMiniBadge').textContent = 'Dec';
+        }
+        window.angleFormatConfig = angleFormatConfig;
+        updateFormatPreview();
+      };
+
+      window.onCustomSymbolInput = function () {
+        if (angleFormatConfig.mode === 'decimal') return;
+        const s1 = document.getElementById('sym-deg').value;
+        const s2 = document.getElementById('sym-min').value;
+        const s3 = document.getElementById('sym-sec').value;
+        if (angleFormatConfig.mode === 'time') {
+          angleFormatConfig.timeHourSym = s1;
+          angleFormatConfig.timeMinSym = s2;
+          angleFormatConfig.timeSecSym = s3;
+          document.getElementById('formatMiniBadge').textContent = s1 || ':';
+        } else {
+          angleFormatConfig.degSym = s1;
+          angleFormatConfig.minSym = s2;
+          angleFormatConfig.secSym = s3;
+          document.getElementById('formatMiniBadge').textContent = s1 || '°';
+        }
+        window.angleFormatConfig = angleFormatConfig;
+        updateFormatPreview();
+      };
+
+      window.saveAngleSettings = function () {
+        if (angleFormatConfig.mode !== 'decimal') onCustomSymbolInput();
+        try { localStorage.setItem(STORAGE_KEY_FORMAT, JSON.stringify(angleFormatConfig)); } catch (e) {}
+        closeFormatPopover();
+        dispatchAppEvent('almanac:formatchange', Object.assign({}, angleFormatConfig));
+        showYellowToast('اندازِ ظاہر محفوظ');
+      };
+
+      /* -------- تھیم، بلندی اکائی اور ری سیٹ -------- */
+      function syncThemeBtnIcon() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const btn = document.getElementById('settingsThemeBtn');
+        if (!btn) return;
+        btn.innerHTML = isDark ? SUN_SVG : MOON_SVG;
+        btn.title = isDark ? 'لائٹ موڈ' : 'ڈارک موڈ';
+      }
+
+      window.toggleTheme = function () {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        if (isDark) document.documentElement.removeAttribute('data-theme');
+        else document.documentElement.setAttribute('data-theme', 'dark');
+        try { localStorage.setItem(STORAGE_KEY_THEME, isDark ? 'light' : 'dark'); } catch (e) {}
+        updateCardHeader(currentPage);
+        showCardToast(isDark ? 'لائٹ موڈ' : 'ڈارک موڈ');
+      };
+
+      window.onElevUnitToggle = function (isFeet) {
+        const lbl = document.getElementById('elevUnitLabel');
+        if (lbl) lbl.textContent = isFeet ? 'ft' : 'm';
+        dispatchAppEvent('almanac:elevunitchange', { unit: isFeet ? 'ft' : 'm' });
+        showYellowToast(isFeet ? 'بلندی: فٹ (ft)' : 'بلندی: میٹر (m)');
+      };
+
+      window.confirmFactoryReset = function () {
+        try {
+          localStorage.removeItem(STORAGE_KEY_THEME);
+          localStorage.removeItem(STORAGE_KEY_FORMAT);
+        } catch (e) {}
+        document.documentElement.removeAttribute('data-theme');
+        angleFormatConfig = Object.assign({}, DEFAULT_FORMAT);
+        setAngleMode('dms');
+        applyMode('auto', false);
+        const cb = document.getElementById('elev-ft-checkbox');
+        if (cb) cb.checked = true;
+        const lbl = document.getElementById('elevUnitLabel');
+        if (lbl) lbl.textContent = 'ft';
+        closeModal('factoryResetModal');
+        updateCardHeader(currentPage);
+        dispatchAppEvent('almanac:factoryreset');
+        showCardToast('فیکٹری ری سیٹ مکمل');
+      };
+
+      /* -------- نیویگیشن: حل اور صاف بٹن -------- */
+      window.onSolveAction = function () {
+        dispatchAppEvent('almanac:solve', {
+          page: currentPage,
+          mode: currentMode,
+          am1: currentMode === 'auto' ? '1' : '2'
+        });
+      };
+
+      function setupClearButton() {
+        const btn = document.getElementById('nav-clear');
+        if (!btn) return;
+        let timer = null, isLong = false;
+        function cancel() { clearTimeout(timer); timer = null; btn.classList.remove('holding'); }
+        btn.addEventListener('pointerdown', function (e) {
+          if (e.button !== undefined && e.button !== 0) return;
+          isLong = false;
+          btn.classList.add('holding');
+          timer = setTimeout(function () {
+            isLong = true;
+            cancel();
+            dispatchAppEvent('almanac:clearall');
+            showYellowToast('تمام صفحات صاف (سیٹنگ محفوظ)');
+          }, 550);
+        });
+        btn.addEventListener('pointerup', cancel);
+        btn.addEventListener('pointerleave', cancel);
+        btn.addEventListener('pointercancel', cancel);
+        btn.addEventListener('click', function (e) {
+          if (isLong) { isLong = false; e.preventDefault(); return; }
+          if (currentPage === 'settings') {
+            showYellowToast('سیٹنگز کے لیے فیکٹری ری سیٹ استعمال کریں');
+            return;
+          }
+          dispatchAppEvent('almanac:clearpage', { page: currentPage });
+          showYellowToast('موجودہ صفحہ صاف');
+        });
+      }
+
+      /* -------- کی بورڈ اور براؤزر ہسٹری -------- */
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        closeFormatPopover();
+        closeDrawer();
+        if (document.getElementById('dateModal').classList.contains('open')) saveDateModal();
+        if (document.getElementById('timeModal').classList.contains('open')) saveTimeModal();
+        if (document.getElementById('unsavedSettingsModal').classList.contains('open')) cancelUnsavedModal();
+        if (document.getElementById('factoryResetModal').classList.contains('open')) closeModal('factoryResetModal');
+      });
+
+      window.addEventListener('popstate', function (e) {
+        if (suppressPopState) { suppressPopState = false; return; }
+        const p = (e.state && e.state.page) ? e.state.page : 'prayers';
+        if (currentPage === 'settings' && p !== 'settings' && isSettingsDirtyNow()) {
+          suppressPopState = true;
+          history.pushState({ page: 'settings' }, '', '#settings');
+          pendingSettingsNav = { pageKey: p || lastNonSettingsPage, pushHistory: false };
+          openModal('unsavedSettingsModal');
+          return;
+        }
+        switchAppPage(p, false, true);
+      });
+
+      window.addEventListener('beforeunload', function (e) {
+        if (currentPage === 'settings' && isSettingsDirtyNow()) {
+          e.preventDefault();
+          e.returnValue = '';
+        }
+      });
+
+      /* -------- ابتدائی سیٹ اپ -------- */
+      function initShell() {
+        try {
+          if (localStorage.getItem(STORAGE_KEY_THEME) === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+          }
+          const savedFmt = localStorage.getItem(STORAGE_KEY_FORMAT);
+          if (savedFmt) {
+            angleFormatConfig = Object.assign({}, DEFAULT_FORMAT, JSON.parse(savedFmt));
+          }
+        } catch (e) {}
+
+        bindTabsBar();
+        setupClearButton();
+        setAngleMode(angleFormatConfig.mode);
+        applyMode('auto', false); // بائی ڈیفالٹ دایاں بٹن ہرا (آٹو)، بایاں گرے
+        fillTodayOnly();
+        fillNowTimeOnly();
+
+        const hashPage = (location.hash || '').replace('#', '');
+        const startPage = document.getElementById('page-' + hashPage) ? hashPage : 'prayers';
+        switchAppPage(startPage, false, true);
+        if (history.replaceState) history.replaceState({ page: startPage }, '', '#' + startPage);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initShell);
+      } else {
+        initShell();
+      }
+    })();
+  </script>
+
+  <!-- 1. کور ماڈیولز (لازمی ترتیب) -->
+  <script src="js/core/alert-card.js"></script>
+  <script src="js/core/iers-engine.js"></script>
+  <script src="js/core/parsers.js"></script>
+  <script src="js/core/formatters.js"></script>
+  <script src="js/core/constants.js"></script>
+  <script src="js/core/ephemeris.js"></script>
+  <script src="js/core/solvers.js"></script>
+  <script src="js/core/fields-schema.js"></script>
+  <script src="js/core/fields.js"></script>
+
+
+  <!-- 2. تمام صفحات (ٹیب کی ترتیب کے مطابق) -->
+  <script src="js/pages/prayers.js"></script>
+  <script src="js/pages/crescent.js"></script>
+  <script src="js/pages/qibla.js"></script>
+  <script src="js/pages/sun.js"></script>
+  <script src="js/pages/moon.js"></script>
+  <script src="js/pages/aries.js"></script>
+  <script src="js/pages/polaris.js"></script>
+  <script src="js/pages/misc.js"></script>
+  <script src="js/pages/eot-log.js"></script>
+  <script src="js/pages/report.js"></script>
+  <script src="js/pages/annual.js"></script>
+  <script src="js/pages/info.js"></script>
+  <script src="js/pages/settings.js"></script>
+
+  <!-- 3. مین کنٹرولر (ہمیشہ سب سے آخر میں) -->
+  <script src="js/app-runner.js"></script>
+
+</body>
+</html>
