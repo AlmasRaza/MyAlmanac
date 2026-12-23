@@ -3,7 +3,6 @@
  * صفحہ: تفصیلی رپورٹ (#page-report)
  * - فیلڈ اور ٹیکسٹ ایریا کا مرکزی نقشہ js/core/fields-schema.js (ALMANAC_SCHEMA.report) سے حاصل کرتا ہے
  * - ٹائٹل بار (#fixedCardHeader) کے بائیں جانب "مکمل کاپی کریں" بٹن
- * - BiDi: اردو دائیں سے بائیں (RTL) اور عددی/ڈگری/انگریزی لاگ سطور بائیں سے دائیں (LRI/PDI + plaintext)
  * - js/core/fields.js (makeStrip / copyValue) کے ساتھ مکمل ہم آہنگ
  */
 (function () {
@@ -39,14 +38,6 @@
 
   function getTextarea() {
     return document.getElementById(FIELD_ID);
-  }
-
-  function applyReportDirection(ta) {
-    if (!ta) return;
-    ta.dir = 'rtl';
-    ta.style.direction = 'rtl';
-    ta.style.textAlign = 'right';
-    ta.style.unicodeBidi = 'plaintext';
   }
 
   function copyReport() {
@@ -177,7 +168,7 @@
         min-height: 0;
       }
 
-      #page-report textarea.rep-log-box {
+      textarea.rep-log-box {
         width: 100%;
         flex: 1 1 auto;
         min-height: 295px;
@@ -191,20 +182,19 @@
         line-height: 1.6;
         white-space: pre;
         overflow: auto;
-        direction: rtl;
-        text-align: right;
-        unicode-bidi: plaintext;
+        direction: ltr;
+        text-align: left;
         resize: vertical;
         outline: none;
         transition: border-color 0.15s ease, box-shadow 0.15s ease;
       }
 
-      #page-report textarea.rep-log-box:focus {
+      textarea.rep-log-box:focus {
         border-color: var(--zij-accent);
         box-shadow: 0 0 0 2px var(--zij-tint);
       }
 
-      #page-report textarea.rep-log-box.rep-copied {
+      textarea.rep-log-box.rep-copied {
         animation: repCopyFlash 0.45s ease;
       }
 
@@ -250,10 +240,7 @@
       (sec.fields || []).forEach((f) => {
         const block = F.makeStrip(f);
         const ta = block.querySelector('textarea');
-        if (ta) {
-          ta.classList.add('rep-log-box', 'app-log-box');
-          applyReportDirection(ta);
-        }
+        if (ta) ta.classList.add('rep-log-box', 'app-log-box');
         card.appendChild(block);
       });
 
@@ -273,7 +260,6 @@
   function update(data) {
     const area = getTextarea();
     if (!area) return;
-    applyReportDirection(area);
     if (typeof data === 'string') {
       area.value = data;
     } else if (data && typeof data === 'object' && Object.prototype.hasOwnProperty.call(data, FIELD_ID)) {
