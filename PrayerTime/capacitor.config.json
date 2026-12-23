@@ -1,1 +1,8 @@
-
+{
+  "appId": "com.almasraza.prayertime",
+  "appName": "زیج و تقویم",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#0f172a"
+  }
+}
