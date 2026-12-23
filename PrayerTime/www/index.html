@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#0f172a">
   <title>تحقیقی اوقاتِ نماز و فلکیاتی المینک</title>
   <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#0f172a">
-<link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
-<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
-<link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+
   <!-- الگ ریسپانسیو اسٹائل شیٹ -->
   <link rel="stylesheet" href="css/app.css">
 </head>
@@ -312,7 +312,7 @@
                 <input type="checkbox" id="elev-ft-checkbox" class="zij-elev-checkbox" checked onchange="onElevUnitToggle(this.checked)">
                 <span id="elevUnitLabel">ft</span>
               </label>
-              <button type="button" class="hdr-svg-btn btn-save-svg" onclick="dispatchAppEvent('almanac:savesettings'); showCardToast('سیٹنگ محفوظ ہو گئی');" title="محفوظ کریں" aria-label="محفوظ کریں">
+              <button type="button" class="hdr-svg-btn btn-save-svg" onclick="saveSettingsFromHeader()" title="محفوظ کریں" aria-label="محفوظ کریں">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
               </button>
               <button type="button" class="hdr-svg-btn btn-theme-svg" id="settingsThemeBtn" onclick="toggleTheme()" title="ڈارک موڈ" aria-label="ڈارک یا لائٹ موڈ">
@@ -477,7 +477,7 @@
         </span>
       </button>
 
-      <button type="button" class="nav-btn" id="nav-clear" oncontextmenu="return false;" aria-label="صاف" title="موجودہ صفحہ صاف (لانگ پریس: تمام صفحات صاف سوائے سیٹنگ)">
+      <button type="button" class="nav-btn" id="nav-clear" oncontextmenu="return false;" aria-label="صاف / ریفریش" title="مینول موڈ: موجودہ صفحہ صاف (لانگ پریس: تمام صفحات) | آٹو موڈ: ریفریش">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 6h18"></path>
           <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path>
@@ -488,7 +488,7 @@
       <button type="button" class="nav-btn" id="nav-settings" onclick="switchAppPage('settings')" aria-label="سیٹنگ" title="سیٹنگ">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="3"></circle>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
         </svg>
       </button>
     </div>
@@ -639,6 +639,22 @@
         return Boolean(st && typeof st.isDirty === 'function' && st.isDirty());
       }
 
+      /* -------- سیٹنگ محفوظ کرنے کا محفوظ ریپر -------- */
+      function saveSettingsNow() {
+        const st = window.AlmanacPages && window.AlmanacPages.settings;
+        if (st && typeof st.save === 'function') {
+          return Boolean(st.save());
+        }
+        dispatchAppEvent('almanac:savesettings');
+        return true;
+      }
+
+      window.saveSettingsFromHeader = function () {
+        if (saveSettingsNow()) {
+          showCardToast('سیٹنگ محفوظ ہو گئی');
+        }
+      };
+
       /* -------- فقط دو موڈز: آٹو (دایاں ہرا) اور مینول (بایاں پیلا) -------- */
       function applyMode(mode, notify) {
         const next = mode === 'manual' ? 'manual' : 'auto';
@@ -677,7 +693,7 @@
 
       window.setModeByValue = function (am1Val, notify) {
         const val = String(am1Val);
-        applyMode(val === '2' || val === '3' || val === 'manual' ? 'manual' : 'auto', Boolean(notify));
+        applyMode(val === '2' || val === 'manual' ? 'manual' : 'auto', Boolean(notify));
       };
 
       /* -------- ٹیبز اور صفحہ تبدیلی -------- */
@@ -754,12 +770,14 @@
       };
 
       window.confirmSaveAndLeaveSettings = function () {
+        if (!saveSettingsNow()) return;
         closeModal('unsavedSettingsModal');
-        dispatchAppEvent('almanac:savesettings');
         showYellowToast('سیٹنگ محفوظ ہو گئی');
         const nav = pendingSettingsNav;
         pendingSettingsNav = null;
-        if (nav) switchAppPage(nav.pageKey, nav.pushHistory, true);
+        if (nav && nav.pageKey) {
+          switchAppPage(nav.pageKey, nav.pushHistory, true);
+        }
       };
 
       window.confirmDiscardAndLeaveSettings = function () {
@@ -768,7 +786,16 @@
         showYellowToast('تبدیلیاں رد کر دی گئیں');
         const nav = pendingSettingsNav;
         pendingSettingsNav = null;
-        if (nav) switchAppPage(nav.pageKey, nav.pushHistory, true);
+        if (!nav) return;
+        if (nav.action === 'solve') {
+          dispatchAppEvent('almanac:solve', {
+            page: currentPage,
+            mode: currentMode,
+            am1: currentMode === 'auto' ? '1' : '2'
+          });
+        } else if (nav.pageKey) {
+          switchAppPage(nav.pageKey, nav.pushHistory, true);
+        }
       };
 
       window.cancelUnsavedModal = function () {
@@ -945,28 +972,38 @@
       window.setNowDateTime = function () {
         fillTodayOnly();
         fillNowTimeOnly();
-        applyMode('auto', false); // دایاں ہرا (Auto)
+        if (currentMode !== 'auto') applyMode('auto', false);
         dispatchAppEvent('almanac:datetimechange', { source: 'now' });
         showYellowToast('موجودہ تاریخ و وقت درج (آٹو / ہرا)');
       };
 
+      function getDateTimeResolver() {
+        if (typeof window.resolveNormalizedDateTime === 'function') return window.resolveNormalizedDateTime;
+        if (window.AlmanacParsers && typeof window.AlmanacParsers.resolveNormalizedDateTime === 'function') {
+          return window.AlmanacParsers.resolveNormalizedDateTime;
+        }
+        return null;
+      }
+
       window.saveDateModal = function () {
-        if (typeof window.resolveNormalizedDateTime === 'function') {
-          const norm = window.resolveNormalizedDateTime({ notifyOnAdjust: true, rejectOnInvalid: true });
+        const resolver = getDateTimeResolver();
+        if (resolver) {
+          const norm = resolver({ notifyOnAdjust: true, rejectOnInvalid: true });
           if (!norm.valid) return;
         }
-        applyMode('manual', false); // بایاں پیلا (Manual)
+        if (currentMode !== 'manual') applyMode('manual', false);
         syncTopReadout();
         closeModal('dateModal');
         dispatchAppEvent('almanac:datetimechange', { source: 'date' });
       };
 
       window.saveTimeModal = function () {
-        if (typeof window.resolveNormalizedDateTime === 'function') {
-          const norm = window.resolveNormalizedDateTime({ notifyOnAdjust: true, rejectOnInvalid: true });
+        const resolver = getDateTimeResolver();
+        if (resolver) {
+          const norm = resolver({ notifyOnAdjust: true, rejectOnInvalid: true });
           if (!norm.valid) return;
         }
-        applyMode('manual', false); // بایاں پیلا (Manual)
+        if (currentMode !== 'manual') applyMode('manual', false);
         syncTopReadout();
         closeModal('timeModal');
         dispatchAppEvent('almanac:datetimechange', { source: 'time' });
@@ -1107,8 +1144,13 @@
         showCardToast('فیکٹری ری سیٹ مکمل');
       };
 
-      /* -------- نیویگیشن: حل اور صاف بٹن -------- */
+      /* -------- نیویگیشن: حل اور صاف/ریفریش بٹن -------- */
       window.onSolveAction = function () {
+        if (currentPage === 'settings' && isSettingsDirtyNow()) {
+          pendingSettingsNav = { action: 'solve' };
+          openModal('unsavedSettingsModal');
+          return;
+        }
         dispatchAppEvent('almanac:solve', {
           page: currentPage,
           mode: currentMode,
@@ -1121,8 +1163,10 @@
         if (!btn) return;
         let timer = null, isLong = false;
         function cancel() { clearTimeout(timer); timer = null; btn.classList.remove('holding'); }
+
         btn.addEventListener('pointerdown', function (e) {
           if (e.button !== undefined && e.button !== 0) return;
+          if (currentMode === 'auto') return; // آٹو موڈ میں لانگ پریس صفائی نہیں ہوگی
           isLong = false;
           btn.classList.add('holding');
           timer = setTimeout(function () {
@@ -1132,11 +1176,18 @@
             showYellowToast('تمام صفحات صاف (سیٹنگ محفوظ)');
           }, 550);
         });
+
         btn.addEventListener('pointerup', cancel);
         btn.addEventListener('pointerleave', cancel);
         btn.addEventListener('pointercancel', cancel);
+
         btn.addEventListener('click', function (e) {
           if (isLong) { isLong = false; e.preventDefault(); return; }
+          if (currentMode === 'auto') {
+            dispatchAppEvent('almanac:refresh', { page: currentPage });
+            showYellowToast('ریفریش مکمل (آٹو موڈ)');
+            return;
+          }
           if (currentPage === 'settings') {
             showYellowToast('سیٹنگز کے لیے فیکٹری ری سیٹ استعمال کریں');
             return;
@@ -1220,7 +1271,6 @@
   <script src="js/core/solvers.js"></script>
   <script src="js/core/fields-schema.js"></script>
   <script src="js/core/fields.js"></script>
-
 
   <!-- 2. تمام صفحات (ٹیب کی ترتیب کے مطابق) -->
   <script src="js/pages/prayers.js"></script>
