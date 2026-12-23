@@ -46,7 +46,7 @@
               mode: 'input',
               label: 'ΔT (TT − UT1 سیکنڈ)',
               sym: 'DeltaT',
-              defaultValue: '69.184',
+              defaultValue: '',
               inputMode: 'text',
               formatBack: false,
               actionText: 'Get',
@@ -94,15 +94,15 @@
         {
           gridClass: 'zij-sec-grid',
           fields: [
-            { name: 'st1',  id: 'in-st1',  mode: 'input', kind: 'time', dataType: 'time', label: 'معیاری وقت (UTC±)', sym: 'GMT/ST',  defaultValue: '5',   inputMode: 'text', formatBack: false },
-            { name: 'arzh', id: 'in-arzh', mode: 'input', label: 'بلندی (Elev ft)', sym: 'Elev ft', defaultValue: '426', inputMode: 'text', formatBack: false }
+            { name: 'st1',  id: 'in-st1',  mode: 'input', kind: 'time', dataType: 'time', label: 'معیاری وقت (UTC±)', sym: 'GMT/ST',  defaultValue: '',   inputMode: 'text', formatBack: false },
+            { name: 'arzh', id: 'in-arzh', mode: 'input', label: 'بلندی (Elev ft)', sym: 'Elev ft', defaultValue: '', inputMode: 'text', formatBack: false }
           ]
         },
         {
           gridClass: 'zij-fields-list',
           fields: [
-            { name: 'arzb',  id: 'in-arzb',  mode: 'input', kind: 'lat', dataType: 'angle', label: 'عرض بلد (Lat°)', sym: 'Latitude',  defaultValue: '30.18607', inputMode: 'text', formatBack: false },
-            { name: 'toolb', id: 'in-toolb', mode: 'input', kind: 'lon', dataType: 'angle', label: 'طول بلد (Lon°)', sym: 'Longitude', defaultValue: '71.45647', inputMode: 'text', formatBack: false }
+            { name: 'arzb',  id: 'in-arzb',  mode: 'input', kind: 'lat', dataType: 'angle', label: 'عرض بلد (Lat°)', sym: 'Latitude',  defaultValue: '', inputMode: 'text', formatBack: false },
+            { name: 'toolb', id: 'in-toolb', mode: 'input', kind: 'lon', dataType: 'angle', label: 'طول بلد (Lon°)', sym: 'Longitude', defaultValue: '', inputMode: 'text', formatBack: false }
           ]
         }
       ]
@@ -115,8 +115,8 @@
         {
           gridClass: 'zij-fields-list',
           fields: [
-            { name: 'arzm',  id: 'in-arzm',  mode: 'input', kind: 'lat',   dataType: 'angle', label: 'عرض مطلوب (Lat°)', sym: 'TargetLat', defaultValue: '31.775818', inputMode: 'text', formatBack: false },
-            { name: 'toolm', id: 'in-toolm', mode: 'input', kind: 'lon',   dataType: 'angle', label: 'طول مطلوب (Lon°)', sym: 'TargetLon', defaultValue: '35.235761', inputMode: 'text', formatBack: false },
+            { name: 'arzm',  id: 'in-arzm',  mode: 'input', kind: 'lat',   dataType: 'angle', label: 'عرض مطلوب (Lat°)', sym: 'TargetLat', defaultValue: '', inputMode: 'text', formatBack: false },
+            { name: 'toolm', id: 'in-toolm', mode: 'input', kind: 'lon',   dataType: 'angle', label: 'طول مطلوب (Lon°)', sym: 'TargetLon', defaultValue: '', inputMode: 'text', formatBack: false },
             { name: 'ddir',  id: 'in-ddir',  mode: 'input', kind: 'angle', dataType: 'angle', label: 'سمت مطلوب (Az°)',  sym: 'TargetAz',  defaultValue: '92',        inputMode: 'text', formatBack: false }
           ]
         }
