@@ -1,10 +1,10 @@
 /**
  * js/pages/settings.js
  * صفحہ: سیٹنگ (#page-settings)
- * - خالص UI اور localStorage ماڈیول (js/core/fields.js اور js/core/parsers.js کے ساتھ مکمل منسلک)
- * - DUT1، LeapSec، ΔT (مع Get بٹن و خودکار/دستی سوئچ)، درستگی کی حد
- * - پریشر و ٹمپریچر، انکسار مرئی/حقیقی (RefrApp / RefrTrue) اور بُعدِ سمتی (Zenith)
- * - معیاری وقت و بلندی (ft/m)، طول و عرضِ بلد اور سمتِ مطلوب
+ * - فقط دو موڈز (آٹو / مینول) کے ساتھ مکمل ہم آہنگ
+ * - آٹو موڈ: تاریخ و وقت، LeapSec، DUT1 اور ΔT از خود IERS/USNO ڈیٹابیس یا معیاری فارمولے سے
+ * - مینول موڈ: صارف کی درج کردہ یا Get سے حاصل کردہ قدروں پر حساب اور localStorage میں محفوظگی
+ * - js/core/fields.js اور js/core/parsers.js کے ساتھ مکمل منسلک
  */
 (function () {
   'use strict';
@@ -28,7 +28,7 @@
     {
       id: 'settings-time',
       title: 'حساب، وقت اور انکسار کے پیرامیٹرز',
-      hasDeltaSwitch: true,
+      badge: 'وقت و انکسار',
       groups: [
         {
           gridClass: 'zij-sec-grid',
@@ -124,9 +124,23 @@
     }
   ];
 
+  // قابلِ ترمیم فیلڈز کا مستند نقشہ (DOM dataset یا اضافی ان پٹس پر انحصار ختم کرنے کے لیے)
+  const EDITABLE_META = [];
+  const FIELD_META_BY_KEY = {};
+  SECTIONS.forEach((sec) => {
+    sec.groups.forEach((grp) => {
+      grp.fields.forEach((f) => {
+        if (f.mode === 'output') return;
+        EDITABLE_META.push(f);
+        if (f.id) FIELD_META_BY_KEY[f.id] = f;
+        if (f.name) FIELD_META_BY_KEY[f.name] = f;
+      });
+    });
+  });
+
   let currentElevUnit = 'ft';
-  let deltaMode = 'auto'; // 'auto' | 'manual'
-  let savedSnapshot = null;
+  let savedSnapshot = null;   // موجودہ اسکرین کی آخری محفوظ/ہم آہنگ حالت (isDirty کے لیے)
+  let persistedState = null;  // localStorage میں محفوظ صارف کی اصل حالت (مینول موڈ بحالی کے لیے)
 
   function notify(msg) {
     if (!msg) return;
@@ -217,7 +231,7 @@
   }
 
   function queryCoreDeltaT(y, m, d) {
-    // 1. اگر IERS امپورٹ انجن فعال ہو
+    // 1. اگر IERS/USNO ڈیٹابیس فعال ہو
     const iers = window.ZijIersEngine || window.AlmanacIersEngine;
     if (
       iers &&
@@ -245,7 +259,7 @@
       }
     }
 
-    // 3. بصورت دیگر خانوں میں درج LeapSec اور DUT1 سے معیاری فارمولا
+    // 3. آخری بیک اپ: خانوں میں درج LeapSec اور DUT1
     const manualFormula = computeFormulaDeltaTFromInputs();
     if (Number.isFinite(manualFormula)) {
       return { deltaT: manualFormula, dut1: null, leapSec: null, source: 'LeapSec − DUT1' };
@@ -287,8 +301,8 @@
   }
 
   function getEffectiveDeltaT(y, m, d) {
-    const appMode = getAppMode();
-    if (appMode === 'auto' || deltaMode === 'auto') {
+    // آٹو موڈ: ہمیشہ ڈیٹابیس یا معیاری فارمولے سے خودکار حساب
+    if (getAppMode() === 'auto') {
       const date = (Number.isFinite(y) && Number.isFinite(m))
         ? { y, m, d: Number.isFinite(d) ? d : 15 }
         : getActiveDate();
@@ -296,39 +310,39 @@
       if (res && Number.isFinite(res.deltaT)) return res.deltaT;
     }
 
+    // مینول موڈ: صارف کے درج کردہ ΔT یا (LeapSec + 32.184 − DUT1) کو ترجیح
     const parsed = readDec(document.getElementById('in-delta'), NaN);
     if (Number.isFinite(parsed)) return parsed;
 
-    const fallback = computeFormulaDeltaTFromInputs();
-    return Number.isFinite(fallback) ? fallback : 69.184;
+    const fromManualInputs = computeFormulaDeltaTFromInputs();
+    if (Number.isFinite(fromManualInputs)) return fromManualInputs;
+
+    // اگر تینوں خانے خالی ہوں تو ڈیٹابیس یا معیاری فارمولا
+    const date = (Number.isFinite(y) && Number.isFinite(m))
+      ? { y, m, d: Number.isFinite(d) ? d : 15 }
+      : getActiveDate();
+    const res = queryCoreDeltaT(date.y, date.m, date.d);
+    return (res && Number.isFinite(res.deltaT)) ? res.deltaT : 69.184;
   }
 
-  function syncDeltaSwitchUI() {
-    const btn = document.getElementById('stDeltaSwitchBtn');
-    const lbl = document.getElementById('stDeltaSwitchLabel');
-    const isManual = deltaMode === 'manual';
+  // مینول موڈ میں حل بٹن دبانے پر اگر ΔT، DUT1 اور LeapSec تینوں خالی ہوں تو خودکار بھرنا
+  function fillEmptyDeltaOnSolve() {
+    const deltaEl = document.getElementById('in-delta');
+    const dut1El  = document.getElementById('in-dut1');
+    const leapEl  = document.getElementById('in-leap_sec');
+    const isDeltaEmpty = !deltaEl || deltaEl.value.trim() === '';
+    const isDut1Empty  = !dut1El  || dut1El.value.trim() === '';
+    const isLeapEmpty  = !leapEl  || leapEl.value.trim() === '';
 
-    if (btn) {
-      btn.dataset.mode = deltaMode;
-      btn.setAttribute('aria-checked', isManual ? 'true' : 'false');
-      btn.title = isManual
-        ? 'ΔT دستی (مینول موڈ میں محفوظ/درج ΔT استعمال ہوگا)'
-        : 'ΔT خودکار (IERS فائلوں یا فارمولے سے خودکار حساب)';
+    if (isDeltaEmpty && isDut1Empty && isLeapEmpty) {
+      const wasDirty = isDirty();
+      requestDeltaT(true);
+      if (!wasDirty) {
+        savedSnapshot = captureState();
+      }
+      return true;
     }
-    if (lbl) {
-      lbl.textContent = isManual ? 'ΔT دستی' : 'ΔT خودکار';
-    }
-  }
-
-  function setDeltaMode(mode, showMsg = false) {
-    deltaMode = mode === 'manual' ? 'manual' : 'auto';
-    syncDeltaSwitchUI();
-    if (deltaMode === 'auto') requestDeltaT(true);
-    if (showMsg) {
-      notify(deltaMode === 'manual'
-        ? 'ΔT: دستی (مینول موڈ میں محفوظ قدر چلے گی)'
-        : 'ΔT: خودکار (تاریخ کے مطابق خودکار حساب)');
-    }
+    return false;
   }
 
   function injectStyles() {
@@ -390,49 +404,6 @@
       }
 
       [data-theme="dark"] .st-section-badge { color: ${THEME.accentDark}; }
-
-      .st-delta-switch {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        height: 26px;
-        padding: 0 9px 0 6px;
-        border-radius: 999px;
-        border: 1.2px solid rgba(5, 150, 105, 0.4);
-        background: rgba(5, 150, 105, 0.1);
-        color: #047857;
-        font-family: var(--font-urdu);
-        font-size: 0.72rem;
-        font-weight: 700;
-        cursor: pointer;
-        white-space: nowrap;
-        transition: all 0.16s ease;
-      }
-
-      .st-delta-switch .st-sw-dot {
-        width: 9px;
-        height: 9px;
-        border-radius: 50%;
-        background: #10b981;
-        box-shadow: 0 0 6px rgba(16, 185, 129, 0.5);
-        flex-shrink: 0;
-        transition: background-color 0.16s ease, box-shadow 0.16s ease;
-      }
-
-      .st-delta-switch[data-mode="manual"] {
-        border-color: rgba(217, 119, 6, 0.48);
-        background: rgba(234, 179, 8, 0.14);
-        color: #b45309;
-      }
-
-      .st-delta-switch[data-mode="manual"] .st-sw-dot {
-        background: #eab308;
-        box-shadow: 0 0 6px rgba(234, 179, 8, 0.55);
-      }
-
-      [data-theme="dark"] .st-delta-switch { color: #6ee7b7; }
-      [data-theme="dark"] .st-delta-switch[data-mode="manual"] { color: #fde047; }
-      .st-delta-switch:active { transform: scale(0.95); }
 
       #page-settings .zij-out-input { cursor: pointer; }
       #page-settings .zij-out-input.is-user-input {
@@ -511,6 +482,7 @@
           const deltaEl = document.getElementById('in-delta');
           if (deltaEl && Number.isFinite(val)) {
             deltaEl.value = val.toFixed(3);
+            deltaEl.dataset.lastValidDisplay = deltaEl.value;
           }
         };
       } else if (field.name === 'zenith' || field.name === 'mbar' || field.name === 'tempc') {
@@ -527,8 +499,18 @@
     if (tag) tag.dataset.field = field.name;
 
     const input = strip.querySelector('input');
-    if (input && isOutput) {
-      input.dataset.outputOnly = 'true';
+    if (input) {
+      if (isOutput) {
+        input.dataset.outputOnly = 'true';
+      } else {
+        input.dataset.defaultValue = field.defaultValue !== undefined ? String(field.defaultValue) : '';
+        if (field.kind) input.dataset.kind = field.kind;
+        if (field.dataType) input.dataset.dataType = field.dataType;
+        if (input.value === '' && field.defaultValue !== undefined) {
+          input.value = String(field.defaultValue);
+        }
+        input.dataset.lastValidDisplay = input.value;
+      }
     }
 
     return strip;
@@ -536,21 +518,29 @@
 
   function getControls() {
     const container = document.getElementById(PAGE_ID);
-    return container
-      ? Array.from(container.querySelectorAll('input:not([data-output-only="true"]), select, textarea'))
-      : [];
+    if (!container) return [];
+    return EDITABLE_META
+      .map((f) => document.getElementById(f.id) || container.querySelector(`[name="${f.name}"]`))
+      .filter((el) => el && container.contains(el));
   }
 
   function validateAllInputs() {
     const controls = getControls();
     for (let i = 0; i < controls.length; i++) {
       const el = controls[i];
-      const val = readDec(el, NaN, {
-        kind: el.dataset.kind || el.dataset.dataType || 'number',
-        label: el.placeholder || el.name,
+      if (String(el.value == null ? '' : el.value).trim() === '') continue;
+      const meta = FIELD_META_BY_KEY[el.id] || FIELD_META_BY_KEY[el.name] || {};
+      const opts = {
+        label: meta.label || el.placeholder || el.name,
         rejectOnInvalid: true
-      });
-      if (!Number.isFinite(val)) return false;
+      };
+      if (meta.kind) opts.kind = meta.kind;
+      const val = readDec(el, NaN, opts);
+      if (!Number.isFinite(val)) {
+        if (typeof el.focus === 'function') el.focus();
+        notify('غلط اندراج: ' + (meta.label || el.name));
+        return false;
+      }
     }
     return true;
   }
@@ -559,10 +549,9 @@
     const fields = {};
     getControls().forEach((el) => {
       const key = el.id || el.name;
-      if (key) fields[key] = el.value;
+      if (key) fields[key] = String(el.value == null ? '' : el.value).trim();
     });
     fields.elevUnit = currentElevUnit;
-    fields.deltaMode = deltaMode;
     return fields;
   }
 
@@ -571,32 +560,51 @@
     getControls().forEach((el) => {
       const key = el.id || el.name;
       if (key && Object.prototype.hasOwnProperty.call(state, key)) {
-        el.value = state[key];
+        el.value = state[key] == null ? '' : String(state[key]);
         el.dataset.lastValidDisplay = el.value;
       }
     });
     setElevationUnit(state.elevUnit === 'm' ? 'm' : 'ft');
-    deltaMode = state.deltaMode === 'manual' ? 'manual' : 'auto';
-    syncDeltaSwitchUI();
 
-    if (getAppMode() === 'auto' || deltaMode === 'auto') {
+    if (getAppMode() === 'auto') {
       requestDeltaT(true);
     }
     updateRefraction();
   }
 
   function save() {
+    const container = document.getElementById(PAGE_ID);
+    const active = document.activeElement;
+    if (container && active && container.contains(active) && typeof active.blur === 'function') {
+      active.blur();
+    }
+
     if (!validateAllInputs()) return false;
 
     const state = captureState();
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {}
-    savedSnapshot = state;
+    } catch (e) {
+      notify('سیٹنگ لوکل اسٹوریج میں محفوظ نہیں ہو سکی');
+      return false;
+    }
+    persistedState = Object.assign({}, state);
+
     updateRefraction();
 
-    if (typeof window.Main === 'function') window.Main();
-    if (typeof window.gen === 'function') window.gen();
+    try {
+      if (typeof window.Main === 'function') window.Main();
+    } catch (e) {
+      console.error('settings.save -> Main() error:', e);
+    }
+    try {
+      if (typeof window.gen === 'function') window.gen();
+    } catch (e) {
+      console.error('settings.save -> gen() error:', e);
+    }
+
+    // Main()/gen() اور کسی بھی خودکار فارمیٹنگ کے بعد حتمی اسنیپ شاٹ محفوظ کریں
+    savedSnapshot = captureState();
     return true;
   }
 
@@ -608,12 +616,12 @@
     } catch (e) {}
 
     if (saved && typeof saved === 'object') {
+      persistedState = Object.assign({}, saved);
       applyState(saved);
     } else {
+      persistedState = null;
       setElevationUnit('ft');
-      deltaMode = 'auto';
-      syncDeltaSwitchUI();
-      requestDeltaT(true);
+      if (getAppMode() === 'auto') requestDeltaT(true);
       updateRefraction();
     }
     savedSnapshot = captureState();
@@ -627,25 +635,48 @@
     try {
       localStorage.removeItem(STORAGE_KEY);
     } catch (e) {}
+    persistedState = null;
 
     getControls().forEach((el) => {
-      el.value = el.dataset.defaultValue !== undefined ? el.dataset.defaultValue : '';
+      const meta = FIELD_META_BY_KEY[el.id] || FIELD_META_BY_KEY[el.name];
+      el.value = meta && meta.defaultValue !== undefined ? String(meta.defaultValue) : '';
       el.dataset.lastValidDisplay = el.value;
     });
     setElevationUnit('ft');
-    deltaMode = 'auto';
-    syncDeltaSwitchUI();
-    requestDeltaT(true);
+    if (getAppMode() === 'auto') requestDeltaT(true);
     updateRefraction();
-    savedSnapshot = captureState();
 
-    if (typeof window.Main === 'function') window.Main();
-    if (typeof window.gen === 'function') window.gen();
+    try {
+      if (typeof window.Main === 'function') window.Main();
+    } catch (e) {
+      console.error('settings.reset -> Main() error:', e);
+    }
+    try {
+      if (typeof window.gen === 'function') window.gen();
+    } catch (e) {
+      console.error('settings.reset -> gen() error:', e);
+    }
+    savedSnapshot = captureState();
   }
 
   function isDirty() {
     if (!savedSnapshot) return false;
-    return JSON.stringify(captureState()) !== JSON.stringify(savedSnapshot);
+    const curr = captureState();
+    const keys = new Set([...Object.keys(savedSnapshot), ...Object.keys(curr)]);
+    for (const k of keys) {
+      if (String(curr[k] == null ? '' : curr[k]) !== String(savedSnapshot[k] == null ? '' : savedSnapshot[k])) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function syncAutoDeltaWithoutDirty() {
+    const wasDirty = isDirty();
+    requestDeltaT(true);
+    if (!wasDirty) {
+      savedSnapshot = captureState();
+    }
   }
 
   function render() {
@@ -663,20 +694,12 @@
 
       const hdr = document.createElement('div');
       hdr.className = 'st-section-hdr';
-
-      const rightHtml = sec.hasDeltaSwitch
-        ? `<button type="button" id="stDeltaSwitchBtn" class="st-delta-switch" data-mode="${deltaMode}" role="switch" aria-checked="${deltaMode === 'manual'}">
-             <span class="st-sw-dot" aria-hidden="true"></span>
-             <span id="stDeltaSwitchLabel">${deltaMode === 'manual' ? 'ΔT دستی' : 'ΔT خودکار'}</span>
-           </button>`
-        : `<span class="st-section-badge">${sec.badge}</span>`;
-
       hdr.innerHTML = `
         <span class="st-section-title">
           <span class="st-section-dot" aria-hidden="true"></span>
           <span>${sec.title}</span>
         </span>
-        ${rightHtml}
+        <span class="st-section-badge">${sec.badge}</span>
       `;
       card.appendChild(hdr);
 
@@ -690,19 +713,12 @@
       container.appendChild(card);
     });
 
-    const swBtn = document.getElementById('stDeltaSwitchBtn');
-    if (swBtn) {
-      swBtn.addEventListener('click', () => {
-        setDeltaMode(deltaMode === 'auto' ? 'manual' : 'auto', true);
-      });
-    }
-
     load();
   }
 
   function onIersUpdated() {
-    if (getAppMode() === 'auto' || deltaMode === 'auto') {
-      requestDeltaT(true);
+    if (getAppMode() === 'auto') {
+      syncAutoDeltaWithoutDirty();
     }
   }
 
@@ -718,19 +734,27 @@
     window.addEventListener('almanac:modechange', (e) => {
       const mode = e.detail && e.detail.mode;
       if (mode === 'auto') {
-        requestDeltaT(true);
-      } else if (deltaMode === 'manual' && savedSnapshot) {
-        if (savedSnapshot['in-delta'] !== undefined) document.getElementById('in-delta').value = savedSnapshot['in-delta'];
-        if (savedSnapshot['in-dut1'] !== undefined) document.getElementById('in-dut1').value = savedSnapshot['in-dut1'];
-        if (savedSnapshot['in-leap_sec'] !== undefined) document.getElementById('in-leap_sec').value = savedSnapshot['in-leap_sec'];
+        syncAutoDeltaWithoutDirty();
       } else {
-        requestDeltaT(true);
+        // مینول موڈ پر آنے پر صارف کی localStorage والی محفوظ قدریں بحال کریں
+        const wasDirty = isDirty();
+        const src = persistedState || savedSnapshot;
+        if (src) {
+          ['in-delta', 'in-dut1', 'in-leap_sec'].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el && src[id] !== undefined) {
+              el.value = src[id] == null ? '' : String(src[id]);
+              el.dataset.lastValidDisplay = el.value;
+            }
+          });
+        }
+        if (!wasDirty) savedSnapshot = captureState();
       }
     });
 
     window.addEventListener('almanac:datetimechange', () => {
-      if (getAppMode() === 'auto' || deltaMode === 'auto') {
-        requestDeltaT(true);
+      if (getAppMode() === 'auto') {
+        syncAutoDeltaWithoutDirty();
       }
     });
 
@@ -755,10 +779,9 @@
     reset: resetToDefaults,
     isDirty,
     setElevationUnit,
-    setDeltaMode,
-    getDeltaMode: () => deltaMode,
     requestDeltaT,
     getEffectiveDeltaT,
+    fillEmptyDeltaOnSolve,
     updateRefraction
   };
 
