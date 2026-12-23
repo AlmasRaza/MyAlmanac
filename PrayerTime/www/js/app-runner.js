@@ -67,15 +67,15 @@
     if (o && o[name]) o[name].value = value;
   }
 
-  function fmtAng(val, padDeg = 2) {
-    if (!Number.isFinite(val)) return 'نہ ممکن';
+  function fmtAng(val, padDeg = 2, naText = 'نہ ممکن') {
+    if (!Number.isFinite(val)) return naText;
     return typeof window.formatAngle === 'function'
       ? window.formatAngle(val, 3, { padDeg })
       : String(val);
   }
 
-  function fmtTm(val) {
-    if (!Number.isFinite(val)) return 'نہ ممکن';
+  function fmtTm(val, naText = 'نہ ممکن') {
+    if (!Number.isFinite(val)) return naText;
     return typeof window.formatEventTime === 'function'
       ? window.formatEventTime(val)
       : (typeof window.formatTime === 'function' ? window.formatTime(val, 3) : String(val));
@@ -335,8 +335,13 @@
 
     const msetRes  = solveMoonHorizon('set', 'غروبِ قمر');
     const mriseRes = solveMoonHorizon('rise', 'طلوعِ قمر');
-    const dirm2 = window.azimuthBetween(mriseRes.ephem.DECmoon, mriseRes.ephem.GHAmoon, cfg.lat, cfg.lon, -1);
-    const fset  = msetRes.hrST - ssetRes.hrST;
+    const dirm2 = (Number.isFinite(mriseRes.hrST) && mriseRes.ephem)
+      ? window.azimuthBetween(mriseRes.ephem.DECmoon, mriseRes.ephem.GHAmoon, cfg.lat, cfg.lon, -1)
+      : NaN;
+    const dirmSet = (Number.isFinite(msetRes.hrST) && msetRes.ephem)
+      ? window.azimuthBetween(msetRes.ephem.DECmoon, msetRes.ephem.GHAmoon, cfg.lat, cfg.lon, -1)
+      : NaN;
+    const fset = msetRes.hrST - ssetRes.hrST;
 
     // 6. Qibla & Landmarks
     const allPlaces = [...(window.FIXED_PLACES || []), { key: 'p', lat: cfg.arzm, lon: cfg.toolm }];
@@ -390,6 +395,11 @@
     const ymd  = formatDateUr(cfg.year, cfg.month, cfg.day);
     const ymd1 = formatDateUr(cfg.year, cfg.month, cfg.day + 1) + ' اگلا دن';
 
+    const mriseText   = fmtTm(mriseRes.hrST, 'طلوعِ قمر ناممکن');
+    const msetText    = fmtTm(msetRes.hrST,  'غروبِ قمر ناممکن');
+    const dirmSetText = Number.isFinite(dirmSet) ? window.formatLogDMS(dirmSet) : 'غروبِ قمر ناممکن';
+    const fsetText    = Number.isFinite(fset) ? window.formatLogDMS(fset) : 'نہ ممکن';
+
     setOutVal('ymd0', ymd0);
     setOutVal('zawal0', fmtTm(zawal0Res.hrST));
     setOutVal('sset0', fmtTm(sset0Res.hrST));
@@ -416,9 +426,9 @@
 
     setOutVal('ymdm', `${ymd}; Lat:${cfg.lat}; Lon:${cfg.lon}; ST:${cfg.st}`);
     setOutVal('tmoon', fmtTm(mLower1Res.hrST));
-    setOutVal('mrise', fmtTm(mriseRes.hrST));
+    setOutVal('mrise', mriseText);
     setOutVal('fmoon', fmtTm(mUpperRes.hrST));
-    setOutVal('mset', fmtTm(msetRes.hrST));
+    setOutVal('mset', msetText);
     setOutVal('ssetm', fmtTm(ssetRes.hrST));
     setOutVal('millum', millum);
 
@@ -437,11 +447,11 @@
       msgEl.value =
         `${ingressLog}\n\n` +
         `${ymd}; Lat:${cfg.lat}; Lon:${cfg.lon}; ST:${cfg.st}\n` +
-        `مغرب: ${fmtTm(ssetRes.hrST)} | طلوعِ قمر: ${fmtTm(mriseRes.hrST)} | غروبِ قمر: ${fmtTm(msetRes.hrST)}\n` +
+        `مغرب: ${fmtTm(ssetRes.hrST)} | طلوعِ قمر: ${mriseText} | غروبِ قمر: ${msetText}\n` +
         `بہ وقتِ غروب شمس:\n` +
         `سمت شمس: ${window.formatLogDMS(dirs)} | سمت قمر: ${window.formatLogDMS(dirm)} | فرق سمت: ${posStr}\n` +
-        `فصل غروبین: ${window.formatLogDMS(fset)} | حقیقی ارتفاع قمر: ${window.formatLogDMS(emoons)} | فصل نیرین: ${window.formatLogDMS(epSS.LDist)}\n` +
-        `چمک: ${millum} | زاویہ ہلال قمر: ${window.formatLogDMS(mppas)} | سمتِ غروب قمر: ${window.formatLogDMS(dirm2)}\n` +
+        `فصل غروبین: ${fsetText} | حقیقی ارتفاع قمر: ${window.formatLogDMS(emoons)} | فصل نیرین: ${window.formatLogDMS(epSS.LDist)}\n` +
+        `چمک: ${millum} | زاویہ ہلال قمر: ${window.formatLogDMS(mppas)} | سمتِ غروب قمر: ${dirmSetText}\n` +
         `چاند دورانیہ: ${window.formatLogDMS(Math.abs(mLower1Res.hrST - mLower2Res.hrST))}\n` +
         `${CACHED_NEW_MOON}\n\n` +
         `${mmg1}${mmg2}${mmg3}\n${mriseRes.log}\n${msetRes.log}`;
@@ -457,7 +467,7 @@
     setOutVal('fset', fmtTm(a.fset));
     setOutVal('emoons', fmtAng(a.emoons));
     setOutVal('LDists', fmtAng(a.LDists));
-    setOutVal('dirm2', fmtAng(a.dirm2));
+    setOutVal('dirm2', fmtAng(a.dirm2, 2, 'طلوعِ قمر ناممکن'));
     setOutVal('dtst', fmtTm(a.dtst));
     Object.keys(a.qiblaDirs).forEach((k) => {
       setOutVal(k + 'dir', fmtAng(a.qiblaDirs[k]));
