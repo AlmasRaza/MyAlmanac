@@ -1,9 +1,9 @@
 /**
  * js/app-runner.js
  * خالص فلکیاتی کیلکولیشن کنٹرولر (UI شیل سے مکمل آزاد)
- * - index.html کے ہیڈر، ٹیبز، ڈراور، پاپ اپس اور سیٹنگ بٹنوں کو نہیں چھیڑتا
+ * - فقط دو موڈز: آٹو (1) اور مینول (2)
  * - AlmanacParsers (js/core/parsers.js) کے ساتھ مکمل منسلک: اعشاری، ستینی، N/S/E/W اور حسابی عبارات
- * - حل بٹن (onSolveAction / almanac:solve)، صاف بٹن (clearpage/clearall)، IERS-ready اور لائیو اپڈیٹ چلاتا ہے
+ * - حل (almanac:solve)، ریفریش (almanac:refresh)، صاف (clearpage/clearall)، IERS-ready اور لائیو اپڈیٹ چلاتا ہے
  */
 (function () {
   'use strict';
@@ -21,6 +21,7 @@
 
   function readDec(el, fallback = 0, opts = {}) {
     if (!el) return fallback;
+    if (String(el.value == null ? '' : el.value).trim() === '') return fallback;
     if (window.AlmanacParsers && typeof window.AlmanacParsers.readFieldDecimal === 'function') {
       return window.AlmanacParsers.readFieldDecimal(el, fallback, opts);
     }
@@ -139,8 +140,7 @@
     const o = document.OutForm || {};
     const now = new Date();
     const auto = isAutoMode();
-    const am1Val = parseInt(f.am1?.value, 10) || (auto ? 1 : 3);
-    const am1 = auto ? 1 : (am1Val === 1 ? 3 : am1Val);
+    const am1 = auto ? 1 : 2;
     const reject = Boolean(opts.rejectOnInvalid);
 
     let year, month, day, hIn, mIn, sIn;
@@ -175,24 +175,24 @@
       sIn   = readDec(f.second, 0);
     }
 
-    const lat   = readDec(f.arzb, 30.18607, { kind: 'lat', rejectOnInvalid: reject, label: 'عرض بلد' });
-    const lon   = readDec(f.toolb, 71.45647, { kind: 'lon', rejectOnInvalid: reject, label: 'طول بلد' });
-    const st    = readDec(f.st1, 5, { kind: 'time', rejectOnInvalid: reject, label: 'معیاری وقت' });
-    const elev  = readDec(f.arzh, 0, { rejectOnInvalid: reject, label: 'بلندی' });
-    const mbar  = readDec(f.mbar, 1010, { rejectOnInvalid: reject, label: 'پریشر' });
-    const tempC = readDec(f.tempc, 12.714, { rejectOnInvalid: reject, label: 'ٹمپریچر' });
-    const arzm  = readDec(f.arzm, 31.775818, { kind: 'lat', rejectOnInvalid: reject, label: 'عرض مطلوب' });
-    const toolm = readDec(f.toolm, 35.235761, { kind: 'lon', rejectOnInvalid: reject, label: 'طول مطلوب' });
-    const ddir  = readDec(f.ddir, 92, { kind: 'angle', rejectOnInvalid: reject, label: 'سمت مطلوب' });
-    const starDec = readDec(o.arzs, -16.713055555556, { kind: 'angle', rejectOnInvalid: reject, label: 'میلِ ستارہ' });
-    const starRA  = readDec(o.tools, 6.7525, { kind: 'time', rejectOnInvalid: reject, label: 'مطلعِ ستارہ' });
+    const lat     = readDec(f.arzb,  30.18607,        { kind: 'lat',   rejectOnInvalid: reject, label: 'عرض بلد' });
+    const lon     = readDec(f.toolb, 71.45647,        { kind: 'lon',   rejectOnInvalid: reject, label: 'طول بلد' });
+    const st      = readDec(f.st1,   5,               { kind: 'time',  rejectOnInvalid: reject, label: 'معیاری وقت' });
+    const elev    = readDec(f.arzh,  0,               {                rejectOnInvalid: reject, label: 'بلندی' });
+    const mbar    = readDec(f.mbar,  1010,            {                rejectOnInvalid: reject, label: 'پریشر' });
+    const tempC   = readDec(f.tempc, 12.714,          {                rejectOnInvalid: reject, label: 'ٹمپریچر' });
+    const arzm    = readDec(f.arzm,  31.775818,       { kind: 'lat',   rejectOnInvalid: reject, label: 'عرض مطلوب' });
+    const toolm   = readDec(f.toolm, 35.235761,       { kind: 'lon',   rejectOnInvalid: reject, label: 'طول مطلوب' });
+    const ddir    = readDec(f.ddir,  92,              { kind: 'angle', rejectOnInvalid: reject, label: 'سمت مطلوب' });
+    const starDec = readDec(o.arzs,  -16.713055555556,{ kind: 'angle', rejectOnInvalid: reject, label: 'میلِ ستارہ' });
+    const starRA  = readDec(o.tools, 6.7525,          { kind: 'time',  rejectOnInvalid: reject, label: 'مطلعِ ستارہ' });
 
     if (reject && ![lat, lon, st, elev, mbar, tempC, arzm, toolm, ddir, starDec, starRA].every(Number.isFinite)) {
       return null;
     }
 
     const dayFraction2 = hIn - st + mIn / 60 + sIn / 3600;
-    const baseHourUT = am1 === 3 ? dayFraction2 : (12 - lon / 15);
+    const baseHourUT = 12 - lon / 15;
 
     const arzh1Val = document.getElementById('in-arzh1')?.value || '1';
     const dip = arzh1Val === '1'
@@ -302,25 +302,23 @@
     const epMU = mUpperRes.ephem || baseEp;
     const mmg1 = `قمر غائیت ارتفاع\nDate:${cfg.day}/${cfg.month}/${cfg.year}\n${mUpperRes.log}`;
 
-    const mBaseUT = cfg.am1 === 3 ? cfg.baseHourUT : mUpperRes.hrUT;
-    const mBaseEOT = cfg.am1 === 3 ? baseEp.EOTm3 : epMU.EOTm3;
-    const mLower1Res = window.iterateEvent(cfg, mBaseUT, 0 - cfg.lon / 15 + mBaseEOT, 0, 2, 'transit', 0, true);
+    const mLower1Res = window.iterateEvent(cfg, mUpperRes.hrUT, 0 - cfg.lon / 15 + epMU.EOTm3, 0, 2, 'transit', 0, true);
     const mmg2 = `\nقمر غائیت انحطاط\nDate:${cfg.day}/${cfg.month}/${cfg.year}\n${mLower1Res.log}`;
 
-    const mLower2Res = window.iterateEvent(cfg, mBaseUT, 24 - cfg.lon / 15 + mBaseEOT, 24, 2, 'transit', 0, true);
+    const mLower2Res = window.iterateEvent(cfg, mUpperRes.hrUT, 24 - cfg.lon / 15 + epMU.EOTm3, 24, 2, 'transit', 0, true);
     const epML2 = mLower2Res.ephem || epMU;
     const mmg3 = `\nقمر غائیت انحطاط اگلی\nDate:${cfg.day}/${cfg.month}/${cfg.year}\n${mLower2Res.log}`;
 
     function solveMoonHorizon(evType, title) {
-      let refEp = cfg.am1 === 3 ? baseEp : epMU;
-      let refUT = cfg.am1 === 3 ? cfg.baseHourUT : mUpperRes.hrUT;
+      let refEp = epMU;
+      let refUT = mUpperRes.hrUT;
       let zen = 90 + cfg.ref90 + refEp.SDmoon / 3600 - refEp.HPmoon / 3600;
       let log = `${title}\nDate:${cfg.day}/${cfg.month}/${cfg.year} Time:${window.formatLogDMS(refUT + cfg.st)}\nZ=${window.formatLogDMS(zen)}\n`;
 
       if (Math.abs(cfg.lat - refEp.DECmoon) > zen) {
         return { hrST: NaN, ephem: refEp, log: log + 'Continuous Moon Set\n' };
       }
-      if (Math.abs(cfg.lat + refEp.DECmoon) > 180 - zen && cfg.am1 !== 3) {
+      if (Math.abs(cfg.lat + refEp.DECmoon) > 180 - zen) {
         refEp = epML2;
         refUT = mLower2Res.hrUT;
         zen = 90 + cfg.ref90 + refEp.SDmoon / 3600 - refEp.HPmoon / 3600;
@@ -633,6 +631,7 @@
   }
 
   function gen() {
+    if (typeof window.generateAnnualTables !== 'function') return;
     const yrEl = document.getElementById('year41');
     const yr = Math.trunc(readDec(yrEl, new Date().getFullYear()));
     const st = readDec(document.InForm?.st1, 5, { kind: 'time' });
@@ -663,6 +662,25 @@
 
   function runSolveFromButton() {
     stopLiveTimer();
+
+    // مینول موڈ میں اگر تاریخ، وقت یا ΔT خالی ہو تو خودکار بھر دیں
+    if (!isAutoMode()) {
+      const f = document.InForm || {};
+      const dateEmpty = !(f.year?.value.trim() || f.month?.value.trim() || f.day?.value.trim());
+      const timeEmpty = !(f.hour?.value.trim() || f.minute?.value.trim() || f.second?.value.trim());
+
+      if (dateEmpty && typeof window.fillTodayOnly === 'function') {
+        window.fillTodayOnly();
+      }
+      if (timeEmpty && typeof window.fillNowTimeOnly === 'function') {
+        window.fillNowTimeOnly();
+      }
+      const stMod = window.AlmanacPages && window.AlmanacPages.settings;
+      if (stMod && typeof stMod.fillEmptyDeltaOnSolve === 'function') {
+        stMod.fillEmptyDeltaOnSolve();
+      }
+    }
+
     const res = Main({ notifyOnAdjust: true, rejectOnInvalid: true, returnDetail: true });
     if (!res || !res.ok) return;
     syncAdjustedTopReadout();
@@ -675,14 +693,13 @@
   /* ============================================================================
      6. EVENT LISTENERS & BOOTSTRAP
      ============================================================================ */
-  function bindDateTimeInputListeners() {
-    ['in-year', 'in-month', 'in-day', 'in-hour', 'in-minute', 'in-second'].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.addEventListener('input', syncAdjustedTopReadout);
-    });
-  }
-
   window.addEventListener('almanac:solve', runSolveFromButton);
+
+  window.addEventListener('almanac:refresh', () => {
+    stopLiveTimer();
+    Main();
+    if (window.currentAppPage === 'annual') gen();
+  });
 
   window.addEventListener('almanac:modechange', () => {
     stopLiveTimer();
@@ -692,17 +709,12 @@
   window.addEventListener('almanac:datetimechange', () => {
     stopLiveTimer();
     syncAdjustedTopReadout();
-    Main({ notifyOnAdjust: true, rejectOnInvalid: true });
+    Main({ notifyOnAdjust: false, rejectOnInvalid: true });
   });
 
   window.addEventListener('almanac:formatchange', () => {
     applyDailyAngleFormats();
     renderLiveFields();
-  });
-
-  window.addEventListener('almanac:iers-imported', () => {
-    Main();
-    gen();
   });
 
   window.addEventListener('almanac:iers-ready', () => {
@@ -711,8 +723,12 @@
   });
 
   window.addEventListener('almanac:clearpage', (e) => {
+    if (isAutoMode()) return; // آٹو موڈ میں صفحہ صاف نہیں ہوگا
     const pageKey = (e.detail && e.detail.page) || window.currentAppPage;
     if (!pageKey || pageKey === 'settings' || pageKey === 'info') return;
+    if (['sun', 'moon', 'aries', 'polaris', 'misc', 'eot'].includes(pageKey)) {
+      stopLiveTimer();
+    }
     const container = document.getElementById('page-' + pageKey);
     if (container && typeof window.clearContainerInputs === 'function') {
       window.clearContainerInputs(container);
@@ -724,6 +740,8 @@
   });
 
   window.addEventListener('almanac:clearall', () => {
+    if (isAutoMode()) return; // آٹو موڈ میں صفحات صاف نہیں ہوں گے
+    stopLiveTimer();
     document.querySelectorAll('.celestial-page:not(#page-settings):not(#page-info)').forEach((el) => {
       if (typeof window.clearContainerInputs === 'function') window.clearContainerInputs(el);
     });
@@ -732,7 +750,6 @@
   });
 
   window.syncTopReadout = syncAdjustedTopReadout;
-  window.onSolveAction = runSolveFromButton;
   window.Main = Main;
   window.gen = gen;
   window.stepYear = stepYear;
@@ -741,7 +758,6 @@
   window.stopLiveTimer = stopLiveTimer;
 
   function bootRunner() {
-    bindDateTimeInputListeners();
     setTimeout(() => {
       syncAdjustedTopReadout();
       Main();
